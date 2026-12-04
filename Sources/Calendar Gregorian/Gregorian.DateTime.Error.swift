@@ -1,28 +1,28 @@
 #if Gregorian
-public import Calendar
+    public import Calendar
 
-extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
 
-    public enum Error {
+        public enum Error {
 
-        case monthOutOfRange(Int)
+            case monthOutOfRange(Int)
 
-        case dayOutOfRange(Int, month: Int, year: Int)
+            case dayOutOfRange(Int, month: Int, year: Int)
 
-        case hourOutOfRange(Int)
+            case hourOutOfRange(Int)
 
-        case minuteOutOfRange(Int)
+            case minuteOutOfRange(Int)
 
-        case secondOutOfRange(Int)
+            case secondOutOfRange(Int)
 
-        case millisecondOutOfRange(Int)
+            case millisecondOutOfRange(Int)
 
-        case microsecondOutOfRange(Int)
+            case microsecondOutOfRange(Int)
 
-        case nanosecondOutOfRange(Int)
+            case nanosecondOutOfRange(Int)
+        }
     }
-}
 
-extension Calendar::DateTime.Error: Swift::Error {}
-extension Calendar::DateTime.Error: Equatable {}
+    extension Calendar::DateTime.Error: Swift::Error {}
+    extension Calendar::DateTime.Error: Equatable {}
 #endif
