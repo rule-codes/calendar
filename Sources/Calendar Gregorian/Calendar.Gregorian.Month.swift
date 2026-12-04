@@ -1,16 +1,18 @@
 #if Gregorian
     public import Calendar
+    public import Cardinal
+
     extension Calendar.Gregorian {
 
         public struct Month {
 
             public let rawValue: Int
 
-            public init(_ value: Int) throws(Calendar.Gregorian.Month.Error) {
-                guard (1...12).contains(value) else {
-                    throw Error.invalidMonth(value)
+            public init<Value: BinaryInteger>(_ value: Value) throws(Calendar.Gregorian.Month.Error) {
+                guard let number = Int(exactly: value), (1...12).contains(number) else {
+                    throw Error.invalidMonth(Int(clamping: value))
                 }
-                self.rawValue = value
+                self.rawValue = number
             }
         }
     }
@@ -31,23 +33,25 @@
 
     extension Calendar.Gregorian.Month {
 
-        public static func == (lhs: Calendar.Gregorian.Month, rhs: Int) -> Bool {
+        public static func == <Value: BinaryInteger>(lhs: Calendar.Gregorian.Month, rhs: Value) -> Bool {
             lhs.rawValue == rhs
         }
 
-        public static func == (lhs: Int, rhs: Calendar.Gregorian.Month) -> Bool {
+        public static func == <Value: BinaryInteger>(lhs: Value, rhs: Calendar.Gregorian.Month) -> Bool {
             lhs == rhs.rawValue
         }
     }
 
     extension Calendar.Gregorian.Month {
 
-        public func days(in year: Calendar.Gregorian.Year) -> Int {
+        /// The number of days of this month in `year`.
+        public func days(in year: Calendar.Gregorian.Year) -> Cardinal {
             Self.days(in: year, month: self)
         }
 
-        public static func days(in year: Calendar.Gregorian.Year, month: Calendar.Gregorian.Month) -> Int {
-            Calendar.Gregorian.daysInMonth(year, month)
+        /// The number of days of `month` in `year`.
+        public static func days(in year: Calendar.Gregorian.Year, month: Calendar.Gregorian.Month) -> Cardinal {
+            Cardinal(UInt(Calendar.Gregorian.count(of: month, in: year)))
         }
     }
 

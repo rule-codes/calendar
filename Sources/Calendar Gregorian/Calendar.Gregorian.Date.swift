@@ -12,7 +12,7 @@
             public init(
                 year: Calendar.Gregorian.Year,
                 month: Calendar.Gregorian.Month,
-                day: Int
+                day: some BinaryInteger
             ) throws(Calendar.Gregorian.Month.Day.Error) {
                 self.year = year
                 self.month = month
@@ -29,8 +29,8 @@
             return lhs.day < rhs.day
         }
 
-        public var weekday: Calendar.Gregorian.Weekday {
-            Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+        public var weekday: Calendar.Gregorian.Week.Day {
+            Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
         }
     }
 
@@ -58,24 +58,28 @@
 
     extension Calendar.Gregorian.Date {
 
-        public func adding(months: Int) throws(Calendar.System<Self>.Error) -> Self {
-            try shifted(by: Int128(months))
+        public func adding(months: some BinaryInteger) throws(Calendar.System<Self>.Error) -> Self {
+            guard let months = Int128(exactly: months) else { throw .arithmetic(.overflow) }
+            return try shifted(by: months)
         }
 
-        public func adding(years: Int) throws(Calendar.System<Self>.Error) -> Self {
-            try shifted(by: Int128(years) * 12)
+        public func adding(years: some BinaryInteger) throws(Calendar.System<Self>.Error) -> Self {
+            guard let years = Int128(exactly: years) else { throw .arithmetic(.overflow) }
+            let (months, overflow) = years.multipliedReportingOverflow(by: 12)
+            guard !overflow else { throw .arithmetic(.overflow) }
+            return try shifted(by: months)
         }
 
         public var firstOfMonth: Self {
             Self(unchecked: year, month: month, day: Calendar.Gregorian.Month.Day(unchecked: 1))
         }
 
-        public func next(_ weekday: Calendar.Gregorian.Weekday) throws(Calendar.System<Self>.Error) -> Self {
+        public func next(_ weekday: Calendar.Gregorian.Week.Day) throws(Calendar.System<Self>.Error) -> Self {
             try self + Calendar.Gregorian.Day((Self.number(of: weekday) - Self.number(of: self.weekday) + 6) % 7 + 1)
         }
 
         private func shifted(by months: Int128) throws(Calendar.System<Self>.Error) -> Self {
-            let index = Int128(year.rawValue) * 12 + Int128(month.rawValue - 1) + months
+            let index = Int128(Int(year)) * 12 + Int128(Int(month) - 1) + months
             let quotient = index / 12 - (index % 12 < 0 ? 1 : 0)
             guard let rawYear = Int(exactly: quotient) else { throw .arithmetic(.overflow) }
             let target = Calendar.Gregorian.Year(rawYear)
@@ -83,11 +87,11 @@
             return Self(
                 unchecked: target,
                 month: targetMonth,
-                day: Calendar.Gregorian.Month.Day(unchecked: Swift::min(day.rawValue, targetMonth.days(in: target)))
+                day: Calendar.Gregorian.Month.Day(unchecked: Swift::min(Int(day), Calendar.Gregorian.count(of: targetMonth, in: target)))
             )
         }
 
-        private static func number(of weekday: Calendar.Gregorian.Weekday) -> Int {
+        private static func number(of weekday: Calendar.Gregorian.Week.Day) -> Int {
             switch weekday {
             case .sunday: 0
             case .monday: 1

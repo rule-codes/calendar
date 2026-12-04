@@ -5,23 +5,26 @@
         public struct Day {
             public let rawValue: Int
 
-            public init(_ value: Int, in month: Calendar.Gregorian.Month, year: Calendar.Gregorian.Year) throws(Calendar.Gregorian.Month.Day.Error) {
-                let count = Calendar.Gregorian.daysInMonth(year, month)
-                guard value >= 1, value <= count else {
-                    throw .invalidDay(value, daysInMonth: count, year: year)
+            public init<Value: BinaryInteger>(
+                _ value: Value,
+                in month: Calendar.Gregorian.Month,
+                year: Calendar.Gregorian.Year
+            ) throws(Calendar.Gregorian.Month.Day.Error) {
+                let count = Calendar.Gregorian.count(of: month, in: year)
+                guard let number = Int(exactly: value), number >= 1, number <= count else {
+                    throw .invalidDay(Int(clamping: value), daysInMonth: count, year: year)
                 }
-                rawValue = value
+                rawValue = number
             }
         }
     }
 
     extension Calendar.Gregorian.Month.Day {
-        @_spi(Internal)
-        public init(unchecked value: Int) { rawValue = value }
+        package init(unchecked value: Int) { rawValue = value }
 
         public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
-        public static func == (lhs: Self, rhs: Int) -> Bool { lhs.rawValue == rhs }
-        public static func == (lhs: Int, rhs: Self) -> Bool { lhs == rhs.rawValue }
+        public static func == <Value: BinaryInteger>(lhs: Self, rhs: Value) -> Bool { lhs.rawValue == rhs }
+        public static func == <Value: BinaryInteger>(lhs: Value, rhs: Self) -> Bool { lhs == rhs.rawValue }
     }
 
     extension Calendar.Gregorian.Month.Day: Sendable {}

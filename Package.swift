@@ -7,12 +7,6 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
         .library(name: "Calendar", targets: ["Calendar"]),
-
-        .library(
-            name: "Calendar Foundation Integration",
-            targets: ["Calendar Foundation Integration"]
-        ),
-        .library(name: "Calendar Test Support", targets: ["Calendar Test Support"]),
         .library(name: "Calendar Gregorian", targets: ["Calendar Gregorian"]),
     ],
     traits: [
@@ -29,7 +23,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
-        .package(url: "https://github.com/rule-codes/translation", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
     ],
     targets: [
@@ -48,21 +41,6 @@ let package = Package(
             ],
             path: "Sources/Calendar"
         ),
-
-        .target(
-            name: "Calendar Foundation Integration",
-            dependencies: [
-                .target(name: "Calendar")
-            ],
-            path: "Sources/Calendar Foundation Integration"
-        ),
-        .target(
-            name: "Calendar Test Support",
-            dependencies: [
-                .target(name: "Calendar")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Calendar Tests",
             dependencies: [
@@ -75,7 +53,6 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Optic", package: "optic"),
                 .product(name: "Either", package: "either"),
-                .target(name: "Calendar Test Support"),
             ],
             path: "Tests/Calendar Tests"
         ),
@@ -86,7 +63,6 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Magnitude", package: "magnitude"),
                 .product(name: "Polarity", package: "polarity"),
-                .product(name: "Translation", package: "translation"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
@@ -103,15 +79,6 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Time", package: "time"),
-            ]
-        ),
-        .testTarget(
-            name: "Gregorian Julian Tests",
-            dependencies: [
-                .target(name: "Calendar Gregorian"),
-                .target(name: "Calendar"),
-                .product(name: "Time", package: "time"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
     ],

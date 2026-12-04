@@ -7,9 +7,9 @@
     @_spi(Internal) @testable import Time
 
     @Suite
-    struct GregorianConversionTests {}
+    struct `Conversion Tests` {}
 
-    extension GregorianConversionTests {
+    extension `Conversion Tests` {
 
         private func foundationDate(
             year: Int,
@@ -49,8 +49,8 @@
             month: Int,
             day: Int
         ) throws {
-            let time = try GregorianDateTime(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
-            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+            let time = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
             let expectedDate = try #require(foundationDate(year: year, month: month, day: day))
             let foundationSeconds = Int(expectedDate.timeIntervalSince1970)
@@ -72,11 +72,11 @@
                 (1700, 1, 1),
             ]
         )
-        func `componentsRaw round trips for dates before 1970`(year: Int, month: Int, day: Int) throws {
-            let time = try GregorianDateTime(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
-            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+        func `components round trips for dates before 1970`(year: Int, month: Int, day: Int) throws {
+            let time = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
-            let roundTrip = GregorianDateTime(secondsSinceEpoch: Int(ourSeconds))
+            let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
 
             #expect(roundTrip.year.rawValue == year)
             #expect(roundTrip.month.rawValue == month)
@@ -123,12 +123,12 @@
                 -900_689,
             ]
         )
-        func `componentsRaw does not overflow into a 13th month across a century-skip boundary`(
+        func `components does not overflow into a 13th month across a century-skip boundary`(
             secondsSinceEpochDays: Int
         ) {
             let seconds =
-                secondsSinceEpochDays * Calendar::Calendar.Gregorian.TimeConstants.secondsPerDay
-            let (year, month, day, _, _, _) = Calendar::Calendar.Gregorian.Conversion.componentsRaw(
+                secondsSinceEpochDays * Time.Conversion.secondsPerDay
+            let (year, month, day, _, _, _) = Calendar::Calendar.Gregorian.Conversion.components(
                 fromSecondsSinceEpoch: seconds
             )
             #expect(
@@ -157,9 +157,9 @@
             )
             #expect(firstDayOfMinus496 == lastDayOfMinus497 + 1)
 
-            let (backYear, backMonth, backDay, _, _, _) = Calendar::Calendar.Gregorian.Conversion.componentsRaw(
+            let (backYear, backMonth, backDay, _, _, _) = Calendar::Calendar.Gregorian.Conversion.components(
                 fromSecondsSinceEpoch: Int(firstDayOfMinus496)
-                    * Calendar::Calendar.Gregorian.TimeConstants.secondsPerDay
+                    * Time.Conversion.secondsPerDay
             )
             #expect((backYear, backMonth, backDay) == (-496, 1, 1))
         }

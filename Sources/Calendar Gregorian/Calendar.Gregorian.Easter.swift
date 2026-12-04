@@ -10,7 +10,7 @@
         public static func easter(
             year: Calendar.Gregorian.Year
         ) throws(Calendar.Gregorian.Easter.Error) -> (month: Calendar.Gregorian.Month, day: Calendar.Gregorian.Month.Day) {
-            let y = year.rawValue
+            let y = Int(year)
             guard y >= 1583 else {
                 throw .yearOutOfRange(y)
             }

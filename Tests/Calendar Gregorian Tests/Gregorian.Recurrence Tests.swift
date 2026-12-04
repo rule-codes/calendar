@@ -4,11 +4,11 @@
     import Foundation
     import Testing
 
-    enum `Calendar.Gregorian.Recurrence Tests` {}
+    enum `Calendar::Calendar.Gregorian.Recurrence Tests` {}
 
-    extension `Calendar.Gregorian.Recurrence Tests` {
+    extension `Calendar::Calendar.Gregorian.Recurrence Tests` {
         @Suite
-        struct `Calendar.Gregorian.Recurrence describes a repeating schedule` {
+        struct `Calendar::Calendar.Gregorian.Recurrence describes a repeating schedule` {
 
             @Test
             func `the interval defaults to one`() {

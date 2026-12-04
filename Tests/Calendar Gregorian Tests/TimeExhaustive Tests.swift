@@ -68,7 +68,7 @@
                 let expected = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
                 (1...12).forEach { month in
-                    let days = Calendar.Gregorian.daysInMonth(year, Calendar.Gregorian.Month(unchecked: month))
+                    let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
                     #expect(
                         days == expected[month - 1],
                         "Month \(month) in leap year 2024 should have \(expected[month - 1]) days"
@@ -82,7 +82,7 @@
                 let expected = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
                 (1...12).forEach { month in
-                    let days = Calendar.Gregorian.daysInMonth(year, Calendar.Gregorian.Month(unchecked: month))
+                    let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
                     #expect(
                         days == expected[month - 1],
                         "Month \(month) in non-leap year 2023 should have \(expected[month - 1]) days"
@@ -103,10 +103,7 @@
                 ]
             )
             func `Days in Month - February in various years`(year: Int, expectedDays: Int) {
-                let days = Calendar.Gregorian.daysInMonth(
-                    Calendar.Gregorian.Year(year),
-                    Calendar.Gregorian.Month(unchecked: 2)
-                )
+                let days = Calendar.Gregorian.days(in: Calendar.Gregorian.Year(year))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1]
                 #expect(days == expectedDays)
             }
 
@@ -277,7 +274,7 @@
                 ]
             )
             func `Total Nanoseconds - Calculation accuracy`(ms: Int, us: Int, ns: Int, expected: Int) throws {
-                let time = try GregorianDateTime(
+                let time = try Calendar::Calendar.Gregorian.Moment(
                     year: 2024,
                     month: 1,
                     day: 1,
@@ -294,7 +291,7 @@
             @Test
             func `Total Nanoseconds - Boundary Cases`() throws {
 
-                let zero = try GregorianDateTime(
+                let zero = try Calendar::Calendar.Gregorian.Moment(
                     year: 2024,
                     month: 1,
                     day: 1,
@@ -307,7 +304,7 @@
                 )
                 #expect(zero.totalNanoseconds == 0)
 
-                let max = try GregorianDateTime(
+                let max = try Calendar::Calendar.Gregorian.Moment(
                     year: 2024,
                     month: 1,
                     day: 1,
@@ -324,47 +321,47 @@
             @Test
             func `Time Construction - Invalid Date Combinations`() {
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 2, day: 30, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 2, day: 30, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2023, month: 2, day: 29, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2023, month: 2, day: 29, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 4, day: 31, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 4, day: 31, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 6, day: 31, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 6, day: 31, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 9, day: 31, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 9, day: 31, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 11, day: 31, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 11, day: 31, hour: 0, minute: 0, second: 0)
                 }
             }
 
             @Test
             func `Time Construction - Valid Boundary Dates`() throws {
 
-                _ = try GregorianDateTime(year: 2024, month: 2, day: 29, hour: 0, minute: 0, second: 0)
+                _ = try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 2, day: 29, hour: 0, minute: 0, second: 0)
 
                 for month in [1, 3, 5, 7, 8, 10, 12] {
-                    _ = try GregorianDateTime(year: 2024, month: month, day: 31, hour: 0, minute: 0, second: 0)
+                    _ = try Calendar::Calendar.Gregorian.Moment(year: 2024, month: month, day: 31, hour: 0, minute: 0, second: 0)
                 }
 
                 for month in [4, 6, 9, 11] {
-                    _ = try GregorianDateTime(year: 2024, month: month, day: 30, hour: 0, minute: 0, second: 0)
+                    _ = try Calendar::Calendar.Gregorian.Moment(year: 2024, month: month, day: 30, hour: 0, minute: 0, second: 0)
                 }
 
-                _ = try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 59)
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 60)
+                _ = try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 59)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 60)
                 }
             }
         }

@@ -24,7 +24,7 @@
 
             @Test func `civil dates and timeline arithmetic use direct callsites`() throws {
                 let date = try Calendar.Gregorian.Date(year: 2024, month: .february, day: 29)
-                let local = try Calendar.Gregorian.DateTime(date: date, hour: 23, minute: 45)
+                let local = try Calendar.Gregorian.Moment(date: date, hour: 23, minute: 45)
                 let zone = try Time.Zone(hours: -5, minutes: 30)
                 let instant = try local.instant(in: zone)
                 #expect(try instant.gregorian(in: zone) == local)

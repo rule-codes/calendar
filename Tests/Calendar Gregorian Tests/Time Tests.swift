@@ -27,36 +27,36 @@
             func `GregorianCalendar - Days in Month`() {
                 #expect(
                     Calendar.Gregorian
-                        .daysInMonth(Calendar.Gregorian.Year(2024), Calendar.Gregorian.Month(unchecked: 2)) == 29
+                        .days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 29
                 )
                 #expect(
                     Calendar.Gregorian
-                        .daysInMonth(Calendar.Gregorian.Year(2023), Calendar.Gregorian.Month(unchecked: 2)) == 28
+                        .days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 28
                 )
                 #expect(
-                    Calendar.Gregorian.daysInMonth(Calendar.Gregorian.Year(2024), Calendar.Gregorian.Month(unchecked: 1)) == 31
+                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 1)) - 1] == 31
                 )
                 #expect(
-                    Calendar.Gregorian.daysInMonth(Calendar.Gregorian.Year(2024), Calendar.Gregorian.Month(unchecked: 4)) == 30
+                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 4)) - 1] == 30
                 )
             }
 
             @Test
             func `Weekday - Calculate from Date`() throws {
 
-                let monday = try Calendar.Gregorian.Weekday(year: 2024, month: 1, day: 1)
+                let monday = try Calendar.Gregorian.Week.Day(year: 2024, month: 1, day: 1)
                 #expect(monday == .monday)
 
-                let sunday = try Calendar.Gregorian.Weekday(year: 2024, month: 1, day: 7)
+                let sunday = try Calendar.Gregorian.Week.Day(year: 2024, month: 1, day: 7)
                 #expect(sunday == .sunday)
 
-                let monday2 = try Calendar.Gregorian.Weekday(year: 2024, month: 1, day: 15)
+                let monday2 = try Calendar.Gregorian.Week.Day(year: 2024, month: 1, day: 15)
                 #expect(monday2 == .monday)
             }
 
             @Test
             func `Weekday - All Cases`() {
-                let allCases = Calendar.Gregorian.Weekday.allCases
+                let allCases = Calendar.Gregorian.Week.Day.allCases
                 #expect(allCases.count == 7)
                 #expect(allCases.contains(.monday))
                 #expect(allCases.contains(.sunday))
@@ -65,36 +65,36 @@
             @Test
             func `Weekday - Known Dates`() throws {
 
-                let independence = try Calendar.Gregorian.Weekday(year: 1776, month: 7, day: 4)
+                let independence = try Calendar.Gregorian.Week.Day(year: 1776, month: 7, day: 4)
                 #expect(independence == .thursday)
 
-                let millennium = try Calendar.Gregorian.Weekday(year: 1999, month: 12, day: 31)
+                let millennium = try Calendar.Gregorian.Week.Day(year: 1999, month: 12, day: 31)
                 #expect(millennium == .friday)
 
-                let y2k = try Calendar.Gregorian.Weekday(year: 2000, month: 1, day: 1)
+                let y2k = try Calendar.Gregorian.Week.Day(year: 2000, month: 1, day: 1)
                 #expect(y2k == .saturday)
             }
 
             @Test
             func `Weekday - Invalid Date Throws`() {
 
-                #expect(throws: Calendar.Gregorian.Weekday.Error.self) {
-                    try Calendar.Gregorian.Weekday(year: 2024, month: 13, day: 1)
+                #expect(throws: Calendar.Gregorian.Week.Day.Error.self) {
+                    try Calendar.Gregorian.Week.Day(year: 2024, month: 13, day: 1)
                 }
 
-                #expect(throws: Calendar.Gregorian.Weekday.Error.self) {
-                    try Calendar.Gregorian.Weekday(year: 2024, month: 2, day: 30)
+                #expect(throws: Calendar.Gregorian.Week.Day.Error.self) {
+                    try Calendar.Gregorian.Week.Day(year: 2024, month: 2, day: 30)
                 }
 
-                #expect(throws: Calendar.Gregorian.Weekday.Error.self) {
-                    try Calendar.Gregorian.Weekday(year: 2023, month: 2, day: 29)
+                #expect(throws: Calendar.Gregorian.Week.Day.Error.self) {
+                    try Calendar.Gregorian.Week.Day(year: 2023, month: 2, day: 29)
                 }
             }
 
             @Test
             func `DateComponents - Validation`() throws {
 
-                let valid = try GregorianDateTime(
+                let valid = try Calendar::Calendar.Gregorian.Moment(
                     year: 2024,
                     month: 1,
                     day: 15,
@@ -117,47 +117,47 @@
 
                 #expect(valid.totalNanoseconds == 123_456_789)
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 13, day: 1, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 13, day: 1, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 2, day: 30, hour: 0, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 2, day: 30, hour: 0, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 24, minute: 0, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 24, minute: 0, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 60, second: 0)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 60, second: 0)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 61)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 61)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, millisecond: 1000)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, millisecond: 1000)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, microsecond: 1000)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, microsecond: 1000)
                 }
 
-                #expect(throws: GregorianDateTime.Error.self) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 1000)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.self) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 1000)
                 }
 
-                #expect(throws: GregorianDateTime.Error.secondOutOfRange(60)) {
-                    try GregorianDateTime(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 60)
+                #expect(throws: Calendar::Calendar.Gregorian.Moment.Error.secondOutOfRange(60)) {
+                    try Calendar::Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 23, minute: 59, second: 60)
                 }
             }
 
             @Test
             func `EpochConversion - Round Trip`() throws {
 
-                let epoch = GregorianDateTime(secondsSinceEpoch: 0)
+                let epoch = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: 0)
                 #expect(epoch.year.rawValue == 1970)
                 #expect(epoch.month == 1)
                 #expect(epoch.day == 1)
@@ -165,7 +165,7 @@
                 #expect(epoch.minute.value == 0)
                 #expect(epoch.second.value == 0)
 
-                let components = try GregorianDateTime(
+                let components = try Calendar::Calendar.Gregorian.Moment(
                     year: 2024,
                     month: 1,
                     day: 15,
@@ -174,9 +174,9 @@
                     second: 0
                 )
 
-                let seconds = Calendar.Gregorian.Conversion.secondsSinceEpoch(from: components)
+                let seconds = Calendar.Gregorian.Conversion.seconds(from: components)
 
-                let roundTrip = GregorianDateTime(secondsSinceEpoch: Int(seconds))
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(seconds))
                 #expect(roundTrip.year.rawValue == 2024)
                 #expect(roundTrip.month == 1)
                 #expect(roundTrip.day == 15)
@@ -190,7 +190,7 @@
 
                 let calendar = Calendar.Gregorian.calendar()
                 let date = try Calendar.Gregorian.Date(year: 1970, month: .january, day: 1)
-                let day = try calendar.dayNumber(of: date)
+                let day = try calendar.day(of: date)
                 #expect(day.rawValue == 719_163)
                 #expect(try calendar.date(on: day) == date)
 
@@ -198,9 +198,9 @@
                 #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(2024)) == true)
                 #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(2100)) == false)
 
-                #expect(Calendar.Gregorian.daysInMonth(Calendar.Gregorian.Year(2024), Calendar.Gregorian.Month(unchecked: 2)) == 29)
-                #expect(Calendar.Gregorian.daysInMonth(Calendar.Gregorian.Year(2023), Calendar.Gregorian.Month(unchecked: 2)) == 28)
-                #expect(Calendar.Gregorian.daysInMonth(Calendar.Gregorian.Year(2024), Calendar.Gregorian.Month(unchecked: 1)) == 31)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 29)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 28)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 1)) - 1] == 31)
             }
 
             @Test

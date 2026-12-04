@@ -1,7 +1,7 @@
 #if Gregorian
     public import Calendar
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
         public enum Error {
 
@@ -23,6 +23,6 @@
         }
     }
 
-    extension Calendar::DateTime.Error: Swift::Error {}
-    extension Calendar::DateTime.Error: Equatable {}
+    extension Calendar.Moment.Error: Swift::Error {}
+    extension Calendar.Moment.Error: Equatable {}
 #endif

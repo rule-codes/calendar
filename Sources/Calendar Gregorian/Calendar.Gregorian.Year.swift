@@ -22,7 +22,7 @@
     extension Calendar.Gregorian.Year: ExpressibleByIntegerLiteral {
 
         public init(integerLiteral value: Int) {
-            self.init(value)
+            self.init(rawValue: value)
         }
     }
 
@@ -33,7 +33,8 @@
     extension Calendar.Gregorian.Year: Comparable {}
 
     extension Calendar.Gregorian.Year {
-        public init(_ value: Int) { self.init(rawValue: value) }
+        /// The year numbered `value`; a value outside `Int` stops the program.
+        public init<Value: BinaryInteger>(_ value: Value) { self.init(rawValue: Int(value)) }
     }
 
     extension Calendar.Gregorian.Year {

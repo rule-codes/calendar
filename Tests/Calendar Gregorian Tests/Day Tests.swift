@@ -8,7 +8,7 @@
     import Testing
     import Time
 
-    @Suite struct DayNumberTests {
+    @Suite struct `Day Tests` {
         @Test func `known fixed day anchors`() throws {
             let calendar = Calendar.Gregorian.calendar()
             let anchors: [(Int, Calendar.Gregorian.Month, Int, Int64)] = [
@@ -18,32 +18,32 @@
             ]
             for (year, month, day, ordinal) in anchors {
                 let date = try Calendar.Gregorian.Date(year: .init(year), month: month, day: day)
-                #expect(try calendar.dayNumber(of: date).rawValue == ordinal)
-                #expect(try calendar.date(on: DayNumber(rawValue: ordinal)) == date)
+                #expect(try calendar.day(of: date).rawValue == ordinal)
+                #expect(try calendar.date(on: Calendar.Day(rawValue: ordinal)) == date)
             }
         }
 
         @Test func `inverse across a complete four hundred year cycle`() throws {
             let calendar = Calendar.Gregorian.calendar()
             try (Int64(-146_097)...0).forEach { value in
-                let day = DayNumber(rawValue: value)
+                let day = Calendar.Day(rawValue: value)
                 let date = try calendar.date(on: day)
-                #expect(try calendar.dayNumber(of: date) == day)
+                #expect(try calendar.day(of: date) == day)
             }
         }
 
         @Test(arguments: [Int64.min, -1, 0, 1, Int64.max])
         func `coordinate endpoints round trip`(value: Int64) throws {
             let calendar = Calendar.System<Calendar.Gregorian.Date>.gregorian()
-            let day = DayNumber(rawValue: value)
-            #expect(try calendar.dayNumber(of: calendar.date(on: day)) == day)
+            let day = Calendar.Day(rawValue: value)
+            #expect(try calendar.day(of: calendar.date(on: day)) == day)
         }
 
         @Test func `dates outside coordinate range report failure`() throws {
             let calendar = Calendar.Gregorian.calendar()
             for year in [Int.min, Int.max] {
                 let date = try Calendar.Gregorian.Date(year: .init(year), month: .january, day: 1)
-                #expect(throws: Calendar.System<Calendar.Gregorian.Date>.Encode.Error.unsupported) { try calendar.dayNumber(of: date) }
+                #expect(throws: Calendar.System<Calendar.Gregorian.Date>.Encode.Error.unsupported) { try calendar.day(of: date) }
             }
         }
 
@@ -53,8 +53,8 @@
             let march = try Calendar.Gregorian.Date(year: 2024, month: .march, day: 1)
             #expect(try calendar.adding(days: 2, to: february) == march)
             #expect(try calendar.distance(from: february, to: march).underlying == Difference(2))
-            let identity = Calendar.System<DayNumber>(
-                dayNumber: { current throws(Calendar.System<DayNumber>.Encode.Error) in current },
+            let identity = Calendar.System<Calendar.Day>(
+                day: { current throws(Calendar.System<DayNumber>.Encode.Error) in current },
                 date: { current throws(Calendar.System<DayNumber>.Decode.Error) in current }
             )
             #expect(try identity.convert(calendar.convert(march, to: identity), to: calendar) == march)
@@ -63,12 +63,12 @@
         @Test(arguments: [Int64.min, Int64.max])
         func `unix endpoint round trips after coordinate composition`(seconds: Int64) throws {
             let instant = try Time.Instant(secondsSinceUnixEpoch: seconds, nanosecondFraction: 123_456_789)
-            #expect(try Time.Instant(Calendar.Gregorian.DateTime(instant)) == instant)
+            #expect(try Time.Instant(Calendar.Gregorian.Moment(instant)) == instant)
         }
 
         @Test func `full coordinate distance remains a representable typed displacement`() throws {
-            let minimum = DayNumber(rawValue: .min)
-            let maximum = DayNumber(rawValue: .max)
+            let minimum = Calendar.Day(rawValue: .min)
+            let maximum = Calendar.Day(rawValue: .max)
             let distance = minimum.distance(to: maximum)
             #expect(distance.underlying.magnitude.value.rawValue == UInt.max)
             #expect(try minimum.advanced(by: distance) == maximum)

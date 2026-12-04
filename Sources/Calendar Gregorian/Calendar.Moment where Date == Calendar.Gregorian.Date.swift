@@ -1,11 +1,10 @@
 #if Gregorian
-    @_spi(Internal) public import Calendar
+    public import Calendar
     @_spi(Internal) public import Time
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
-        @_spi(Internal)
-        public init(
+        package init(
             _unchecked: Void,
             year: Int,
             month: Int,
@@ -33,24 +32,24 @@
         }
     }
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
-        public init(
-            year: Int,
-            month: Int,
-            day: Int,
-            hour: Int,
-            minute: Int,
-            second: Int,
-            millisecond: Int = 0,
-            microsecond: Int = 0,
-            nanosecond: Int = 0
-        ) throws(Calendar.Gregorian.DateTime.Error) {
+        public init<Value: BinaryInteger>(
+            year: Value,
+            month: Value,
+            day: Value,
+            hour: Value,
+            minute: Value,
+            second: Value,
+            millisecond: Value = 0,
+            microsecond: Value = 0,
+            nanosecond: Value = 0
+        ) throws(Calendar.Gregorian.Moment.Error) {
             let m: Calendar.Gregorian.Month
             do throws(Calendar.Gregorian.Month.Error) {
                 m = try Calendar.Gregorian.Month(month)
             } catch {
-                throw Error.monthOutOfRange(month)
+                throw Error.monthOutOfRange(Int(clamping: month))
             }
             try self.init(
                 year: year,
@@ -65,67 +64,66 @@
             )
         }
 
-        public init(
-            year: Int,
+        public init<Value: BinaryInteger>(
+            year: Value,
             month: Calendar.Gregorian.Month,
-            day: Int,
-            hour: Int = 0,
-            minute: Int = 0,
-            second: Int = 0,
-            millisecond: Int = 0,
-            microsecond: Int = 0,
-            nanosecond: Int = 0
-        ) throws(Calendar.Gregorian.DateTime.Error) {
+            day: Value,
+            hour: Value = 0,
+            minute: Value = 0,
+            second: Value = 0,
+            millisecond: Value = 0,
+            microsecond: Value = 0,
+            nanosecond: Value = 0
+        ) throws(Calendar.Gregorian.Moment.Error) {
             let y = Calendar.Gregorian.Year(year)
-            let m = month
 
             let date: Calendar.Gregorian.Date
             do throws(Calendar.Gregorian.Month.Day.Error) {
-                date = try Calendar.Gregorian.Date(year: y, month: m, day: day)
+                date = try Calendar.Gregorian.Date(year: y, month: month, day: day)
             } catch {
-                throw Error.dayOutOfRange(day, month: month.rawValue, year: year)
+                throw Error.dayOutOfRange(Int(clamping: day), month: Int(month), year: Int(y))
             }
 
             let h: Time.Day.Hour
             do throws(Time.Day.Hour.Error) {
-                h = try Time.Day.Hour(hour)
+                h = try Time.Day.Hour(Int(clamping: hour))
             } catch {
-                throw Error.hourOutOfRange(hour)
+                throw Error.hourOutOfRange(Int(clamping: hour))
             }
 
             let min: Time.Hour.Minute
             do throws(Time.Hour.Minute.Error) {
-                min = try Time.Hour.Minute(minute)
+                min = try Time.Hour.Minute(Int(clamping: minute))
             } catch {
-                throw Error.minuteOutOfRange(minute)
+                throw Error.minuteOutOfRange(Int(clamping: minute))
             }
 
             let s: Time.Minute.Second
             do throws(Time.Minute.Second.Error) {
-                s = try Time.Minute.Second(second)
+                s = try Time.Minute.Second(Int(clamping: second))
             } catch {
-                throw Error.secondOutOfRange(second)
+                throw Error.secondOutOfRange(Int(clamping: second))
             }
 
             let ms: Time.Second.Millisecond
             do throws(Time.Second.Millisecond.Error) {
-                ms = try Time.Second.Millisecond(millisecond)
+                ms = try Time.Second.Millisecond(Int(clamping: millisecond))
             } catch {
-                throw Error.millisecondOutOfRange(millisecond)
+                throw Error.millisecondOutOfRange(Int(clamping: millisecond))
             }
 
             let us: Time.Millisecond.Microsecond
             do throws(Time.Millisecond.Microsecond.Error) {
-                us = try Time.Millisecond.Microsecond(microsecond)
+                us = try Time.Millisecond.Microsecond(Int(clamping: microsecond))
             } catch {
-                throw Error.microsecondOutOfRange(microsecond)
+                throw Error.microsecondOutOfRange(Int(clamping: microsecond))
             }
 
             let ns: Time.Microsecond.Nanosecond
             do throws(Time.Microsecond.Nanosecond.Error) {
-                ns = try Time.Microsecond.Nanosecond(nanosecond)
+                ns = try Time.Microsecond.Nanosecond(Int(clamping: nanosecond))
             } catch {
-                throw Error.nanosecondOutOfRange(nanosecond)
+                throw Error.nanosecondOutOfRange(Int(clamping: nanosecond))
             }
 
             self.init(
@@ -140,65 +138,35 @@
         }
     }
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
+        /// The moment `secondsSinceEpoch` seconds after 1970-01-01 00:00:00; a value outside `Int` stops the
+        /// program.
         public init(
-            secondsSinceEpoch: Int
+            secondsSinceEpoch: some BinaryInteger
         ) {
-            let (year, month, day, hour, minute, second) = Calendar.Gregorian.Conversion
-                .componentsRaw(fromSecondsSinceEpoch: secondsSinceEpoch)
-
-            self = .init(
-                _unchecked: (),
-                year: year,
-                month: month,
-                day: day,
-                hour: hour,
-                minute: minute,
-                second: second,
-                millisecond: 0,
-                microsecond: 0,
-                nanosecond: 0
-            )
+            self.init(_unchecked: (), secondsSinceEpoch: Int(secondsSinceEpoch), nanoseconds: 0)
         }
 
+        /// The moment `secondsSinceEpoch` seconds and `nanoseconds` after 1970-01-01 00:00:00; a number of
+        /// seconds outside `Int` stops the program.
         public init(
-            secondsSinceEpoch: Int,
-            nanoseconds: Int
-        ) throws(Calendar.Gregorian.DateTime.Error) {
-            guard nanoseconds >= 0 && nanoseconds < 1_000_000_000 else {
-                throw Error.nanosecondOutOfRange(nanoseconds)
+            secondsSinceEpoch: some BinaryInteger,
+            nanoseconds: some BinaryInteger
+        ) throws(Calendar.Gregorian.Moment.Error) {
+            guard let nanoseconds = Int(exactly: nanoseconds), nanoseconds >= 0 && nanoseconds < 1_000_000_000 else {
+                throw Error.nanosecondOutOfRange(Int(clamping: nanoseconds))
             }
-
-            let (year, month, day, hour, minute, second) = Calendar.Gregorian.Conversion
-                .componentsRaw(fromSecondsSinceEpoch: secondsSinceEpoch)
-
-            let millisecond = nanoseconds / 1_000_000
-            let microsecond = (nanoseconds % 1_000_000) / 1_000
-            let nanosecond = nanoseconds % 1_000
-
-            self = .init(
-                _unchecked: (),
-                year: year,
-                month: month,
-                day: day,
-                hour: hour,
-                minute: minute,
-                second: second,
-                millisecond: millisecond,
-                microsecond: microsecond,
-                nanosecond: nanosecond
-            )
+            self.init(_unchecked: (), secondsSinceEpoch: Int(secondsSinceEpoch), nanoseconds: nanoseconds)
         }
 
-        @_spi(Internal)
-        public init(
+        package init(
             _unchecked: (),
             secondsSinceEpoch: Int,
             nanoseconds: Int
         ) {
             let (year, month, day, hour, minute, second) = Calendar.Gregorian.Conversion
-                .componentsRaw(fromSecondsSinceEpoch: secondsSinceEpoch)
+                .components(fromSecondsSinceEpoch: secondsSinceEpoch)
 
             let millisecond = nanoseconds / 1_000_000
             let microsecond = (nanoseconds % 1_000_000) / 1_000
@@ -219,8 +187,9 @@
         }
     }
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
+        @available(*, deprecated, renamed: "Time.totalNanoseconds(millisecond:microsecond:nanosecond:)")
         public static func totalNanoseconds(
             millisecond: Time.Second.Millisecond,
             microsecond: Time.Millisecond.Microsecond,
@@ -229,7 +198,7 @@
             Time.totalNanoseconds(millisecond: millisecond, microsecond: microsecond, nanosecond: nanosecond)
         }
 
-        public var weekday: Calendar.Gregorian.Weekday {
+        public var weekday: Calendar.Gregorian.Week.Day {
             Self.weekday(year: year, month: month, day: day)
         }
 
@@ -237,21 +206,31 @@
             year: Calendar.Gregorian.Year,
             month: Calendar.Gregorian.Month,
             day: Calendar.Gregorian.Month.Day
-        ) -> Calendar.Gregorian.Weekday {
-            Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+        ) -> Calendar.Gregorian.Week.Day {
+            Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
         }
 
-        public var secondsSinceEpoch: Int128 {
-            Self.secondsSinceEpoch(from: self)
+        /// The seconds from 1970-01-01 00:00:00 to this moment, without its fraction of a second.
+        public var seconds: Int128 {
+            Self.seconds(from: self)
         }
 
+        @available(*, deprecated, renamed: "seconds")
+        public var secondsSinceEpoch: Int128 { seconds }
+
+        /// The seconds from 1970-01-01 00:00:00 to `time`, without its fraction of a second.
+        public static func seconds(from time: Self) -> Int128 {
+            Calendar.Gregorian.Conversion.seconds(from: time)
+        }
+
+        @available(*, deprecated, renamed: "seconds(from:)")
         public static func secondsSinceEpoch(from time: Self) -> Int128 {
-            Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+            seconds(from: time)
         }
     }
 
     @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
         public init(_ instant: Time.Instant) {
 
@@ -263,7 +242,7 @@
         }
     }
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
         public var year: Calendar.Gregorian.Year { date.year }
         public var month: Calendar.Gregorian.Month { date.month }
         public var day: Calendar.Gregorian.Month.Day { date.day }
@@ -291,27 +270,51 @@
         }
     }
 
-    extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
-        public init(
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
+        public init<Value: BinaryInteger>(
             date: Calendar.Gregorian.Date,
-            hour: Int,
-            minute: Int = 0,
-            second: Int = 0,
-            millisecond: Int = 0,
-            microsecond: Int = 0,
-            nanosecond: Int = 0
-        ) throws(Calendar.Gregorian.DateTime.Error) {
+            hour: Value,
+            minute: Value = 0,
+            second: Value = 0,
+            millisecond: Value = 0,
+            microsecond: Value = 0,
+            nanosecond: Value = 0
+        ) throws(Calendar.Gregorian.Moment.Error) {
             try self.init(
-                year: date.year.rawValue,
+                year: Int(date.year),
                 month: date.month,
-                day: date.day.rawValue,
-                hour: hour,
-                minute: minute,
-                second: second,
-                millisecond: millisecond,
-                microsecond: microsecond,
-                nanosecond: nanosecond
+                day: Int(date.day),
+                hour: Int(clamping: hour),
+                minute: Int(clamping: minute),
+                second: Int(clamping: second),
+                millisecond: Int(clamping: millisecond),
+                microsecond: Int(clamping: microsecond),
+                nanosecond: Int(clamping: nanosecond)
             )
+        }
+    }
+
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
+        public func instant(in zone: Time.Zone = .utc) throws(Calendar.Gregorian.Conversion.Error) -> Time.Instant {
+            try Calendar.Gregorian.Conversion.instant(from: self, in: zone)
+        }
+
+        public func instant(in rule: Time.Zone.Rule) throws(Calendar.Gregorian.Conversion.Error) -> Time.Instant {
+            try Calendar.Gregorian.Conversion.instant(from: self, in: rule)
+        }
+
+        public init(
+            instant: Time.Instant,
+            in rule: Time.Zone.Rule
+        ) throws(Calendar.Gregorian.Conversion.Error) {
+            self = try Calendar.Gregorian.Conversion.moment(from: instant, in: rule.offset(at: instant))
+        }
+
+        public init(
+            instant: Time.Instant,
+            in zone: Time.Zone = .utc
+        ) throws(Calendar.Gregorian.Conversion.Error) {
+            self = try Calendar.Gregorian.Conversion.moment(from: instant, in: zone)
         }
     }
 #endif

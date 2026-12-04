@@ -1,6 +1,6 @@
 #if Gregorian
     #if Julian
-        @_exported public import Tagged
+        public import Tagged
         public import Calendar
         public import Time
 
@@ -8,39 +8,45 @@
             /// Julian days begin at noon UTC. Unix midnight is JD 2440587.5;
             /// day number 1 (Calendar.Gregorian 0001-01-01 midnight) is JD 1721425.5.
             /// Tagged Double storage preserves day/offset identity, not nanosecond precision.
-            public enum Julian {
-                public enum DayDomain {}
-                public enum OffsetDomain {}
-                public typealias Day = Tagged<DayDomain, Double>
-                public typealias Offset = Tagged<OffsetDomain, Double>
-                public enum Error: Swift::Error, Equatable, Sendable {
-                    case nonfinite
-                    case unrepresentable
-                    case invalidCalendar
-                }
-            }
+            public enum Julian {}
         }
 
-        extension Tagged where Tag == Calendar.Gregorian.Julian.DayDomain, Underlying == Double {
+        extension Calendar.Gregorian.Julian {
+            public typealias Day = Tagged<Domain.Day, Double>
+            public typealias Offset = Tagged<Domain.Offset, Double>
+
+            @available(*, deprecated, renamed: "Calendar.Gregorian.Julian.Domain.Day")
+            public typealias DayDomain = Domain.Day
+            @available(*, deprecated, renamed: "Calendar.Gregorian.Julian.Domain.Offset")
+            public typealias OffsetDomain = Domain.Offset
+        }
+
+        extension Tagged where Tag == Calendar.Gregorian.Julian.Domain.Day, Underlying == Double {
             public static var unixEpoch: Self { .init(_unchecked: 2_440_587.5) }
             public static var j2000: Self { .init(_unchecked: 2_451_545.0) }
             public static var zero: Self { .init(_unchecked: 0) }
             public var modified: Double { underlying - 2_400_000.5 }
 
-            public init(_ instant: Time.Instant) {
-                self.init(
+            /// The Julian day of `instant`.
+            public static func from(_ instant: Time.Instant) -> Self {
+                .init(
                     _unchecked: 2_440_587.5 + Double(instant.secondsSinceUnixEpoch) / 86400
                         + Double(instant.nanosecondFraction) / 86_400_000_000_000
                 )
             }
-            public static func from(_ instant: Time.Instant) -> Self { Self(instant) }
 
-            public init(_ dateTime: Calendar.Gregorian.DateTime) throws(Calendar.Gregorian.Julian.Error) {
+            @available(*, deprecated, message: "rewrite: .from($0)")
+            public init(_ instant: Time.Instant) {
+                self = .from(instant)
+            }
+
+            /// The Julian day of `dateTime`, which must be a valid Gregorian moment.
+            public static func from(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) -> Self {
                 do {
-                    _ = try Calendar.Gregorian.DateTime(
-                        year: dateTime.year.rawValue,
-                        month: dateTime.month.rawValue,
-                        day: dateTime.day.rawValue,
+                    _ = try Calendar.Gregorian.Moment(
+                        year: Int(dateTime.year),
+                        month: Int(dateTime.month),
+                        day: Int(dateTime.day),
                         hour: dateTime.hour.value,
                         minute: dateTime.minute.value,
                         second: dateTime.second.value,
@@ -49,20 +55,22 @@
                         nanosecond: dateTime.nanosecond.value
                     )
                 } catch { throw .invalidCalendar }
-                let day: DayNumber
-                do { day = try Calendar.Gregorian.dayNumber(of: dateTime.date) } catch { throw .unrepresentable }
+                let day: Calendar.Day
+                do { day = try Calendar.Gregorian.day(of: dateTime.date) } catch { throw .unrepresentable }
                 let seconds = Double(dateTime.hour.value * 3600 + dateTime.minute.value * 60 + dateTime.second.value)
-                self.init(
-                    _unchecked: Double(day.rawValue) + 1_721_424.5
+                return .init(
+                    _unchecked: Double(Int64(day)) + 1_721_424.5
                         + seconds / 86400 + Double(dateTime.totalNanoseconds) / 86_400_000_000_000
                 )
             }
-            public static func from(_ dateTime: Calendar.Gregorian.DateTime) throws(Calendar.Gregorian.Julian.Error) -> Self {
-                try Self(dateTime)
+
+            @available(*, deprecated, message: "rewrite: .from($0)")
+            public init(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) {
+                self = try .from(dateTime)
             }
         }
 
-        extension Tagged where Tag == Calendar.Gregorian.Julian.OffsetDomain, Underlying == Double {
+        extension Tagged where Tag == Calendar.Gregorian.Julian.Domain.Offset, Underlying == Double {
             public static var modified: Self { .init(_unchecked: 2_400_000.5) }
         }
 
@@ -90,25 +98,25 @@
             public static func from(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) -> Self {
                 try Self(day)
             }
-            public var julianDay: Calendar.Gregorian.Julian.Day { .init(self) }
+            public var julianDay: Calendar.Gregorian.Julian.Day { .from(self) }
         }
 
-        extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+        extension Calendar.Moment where Date == Calendar.Gregorian.Date {
             public init(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) {
                 guard day.underlying.isFinite else { throw .nonfinite }
                 let fixed = day.underlying - 1_721_424.5
                 let floor = fixed.rounded(.down)
                 guard let rawDay = Int64(exactly: floor) else { throw .unrepresentable }
                 let date: Calendar.Gregorian.Date
-                do { date = try Calendar.Gregorian.date(on: DayNumber(rawValue: rawDay)) } catch { throw .unrepresentable }
+                do { date = try Calendar.Gregorian.date(on: Calendar.Day(rawValue: rawDay)) } catch { throw .unrepresentable }
                 let seconds = (fixed - floor) * 86400
                 let whole = min(Int(seconds), 86399)
                 let nanoseconds = Int(min(max((seconds - Double(whole)) * 1_000_000_000, 0), 999_999_999))
                 do {
                     try self.init(
-                        year: date.year.rawValue,
+                        year: Int(date.year),
                         month: date.month,
-                        day: date.day.rawValue,
+                        day: Int(date.day),
                         hour: whole / 3600,
                         minute: (whole % 3600) / 60,
                         second: whole % 60,
@@ -120,7 +128,7 @@
             }
             public static func from(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) -> Self { try Self(day) }
             public var julianDay: Calendar.Gregorian.Julian.Day {
-                get throws(Calendar.Gregorian.Julian.Error) { try .init(self) }
+                get throws(Calendar.Gregorian.Julian.Error) { try .from(self) }
             }
         }
     #endif

@@ -44,7 +44,7 @@
 
             @Test
             func `Epoch Conversion - Unix Epoch Zero`() {
-                let time = GregorianDateTime(secondsSinceEpoch: 0)
+                let time = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: 0)
 
                 #expect(time.year.rawValue == 1970)
                 #expect(time.month == 1)
@@ -87,7 +87,7 @@
                 minute: Int,
                 second: Int
             ) throws {
-                let time = try GregorianDateTime(
+                let time = try Calendar::Calendar.Gregorian.Moment(
                     year: year,
                     month: month,
                     day: day,
@@ -96,7 +96,7 @@
                     second: second
                 )
 
-                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                 guard
                     let foundationDate = foundationDate(
@@ -126,8 +126,8 @@
                 ]
             )
             func `Epoch Conversion - Century boundaries`(year: Int, month: Int, day: Int) throws {
-                let time = try GregorianDateTime(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
-                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                let time = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                 guard let foundationDate = foundationDate(year: year, month: month, day: day) else {
                     Issue.record("Failed to create Foundation date")
@@ -150,9 +150,9 @@
             )
             func `Epoch Conversion - Round trip with Foundation`(seconds: Int) throws {
 
-                let time = GregorianDateTime(secondsSinceEpoch: seconds)
+                let time = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: seconds)
 
-                let roundTripSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                let roundTripSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                 #expect(roundTripSeconds == seconds)
 
@@ -173,13 +173,14 @@
             }
 
             @Test
-            func `Epoch Conversion - Every Day in 2024`() throws {
+            func `Epoch Conversion - Every Day in 2024`() throws(Calendar::Calendar.Gregorian.Moment.Error) {
                 let year = 2024
                 let daysInMonths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                for month in 1...12 {
-                    for day in 1...daysInMonths[month - 1] {
-                        let time = try GregorianDateTime(
+                for (index, days) in daysInMonths.enumerated() {
+                    let month = index + 1
+                    for day in 1...days {
+                        let time = try Calendar::Calendar.Gregorian.Moment(
                             year: year,
                             month: month,
                             day: day,
@@ -187,7 +188,7 @@
                             minute: 0,
                             second: 0
                         )
-                        let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                        let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                         guard let foundationDate = foundationDate(year: year, month: month, day: day) else {
                             Issue.record("Failed to create Foundation date for \(year)-\(month)-\(day)")
@@ -200,7 +201,7 @@
                             "Mismatch on \(year)-\(month)-\(day): ours=\(ourSeconds) foundation=\(foundationSeconds)"
                         )
 
-                        let roundTrip = GregorianDateTime(secondsSinceEpoch: Int(ourSeconds))
+                        let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
                         #expect(roundTrip.year.rawValue == year)
                         #expect(roundTrip.month == month)
                         #expect(roundTrip.day == day)
@@ -211,34 +212,34 @@
             @Test(
                 arguments: [
 
-                    (1776, 7, 4, Calendar::Calendar.Gregorian.Weekday.thursday),
-                    (1969, 7, 20, Calendar::Calendar.Gregorian.Weekday.sunday),
-                    (2000, 1, 1, Calendar::Calendar.Gregorian.Weekday.saturday),
-                    (2001, 9, 11, Calendar::Calendar.Gregorian.Weekday.tuesday),
-                    (2024, 1, 1, Calendar::Calendar.Gregorian.Weekday.monday),
+                    (1776, 7, 4, Calendar::Calendar.Gregorian.Week.Day.thursday),
+                    (1969, 7, 20, Calendar::Calendar.Gregorian.Week.Day.sunday),
+                    (2000, 1, 1, Calendar::Calendar.Gregorian.Week.Day.saturday),
+                    (2001, 9, 11, Calendar::Calendar.Gregorian.Week.Day.tuesday),
+                    (2024, 1, 1, Calendar::Calendar.Gregorian.Week.Day.monday),
 
-                    (2024, 1, 31, Calendar::Calendar.Gregorian.Weekday.wednesday),
-                    (2024, 2, 29, Calendar::Calendar.Gregorian.Weekday.thursday),
-                    (2024, 3, 31, Calendar::Calendar.Gregorian.Weekday.sunday),
-                    (2024, 12, 31, Calendar::Calendar.Gregorian.Weekday.tuesday),
+                    (2024, 1, 31, Calendar::Calendar.Gregorian.Week.Day.wednesday),
+                    (2024, 2, 29, Calendar::Calendar.Gregorian.Week.Day.thursday),
+                    (2024, 3, 31, Calendar::Calendar.Gregorian.Week.Day.sunday),
+                    (2024, 12, 31, Calendar::Calendar.Gregorian.Week.Day.tuesday),
 
-                    (1900, 1, 1, Calendar::Calendar.Gregorian.Weekday.monday),
-                    (2000, 1, 1, Calendar::Calendar.Gregorian.Weekday.saturday),
-                    (2100, 1, 1, Calendar::Calendar.Gregorian.Weekday.friday),
+                    (1900, 1, 1, Calendar::Calendar.Gregorian.Week.Day.monday),
+                    (2000, 1, 1, Calendar::Calendar.Gregorian.Week.Day.saturday),
+                    (2100, 1, 1, Calendar::Calendar.Gregorian.Week.Day.friday),
                 ]
             )
             func `Weekday - Known dates vs Foundation`(
                 year: Int,
                 month: Int,
                 day: Int,
-                expectedWeekday: Calendar::Calendar.Gregorian.Weekday
+                expectedWeekday: Calendar::Calendar.Gregorian.Week.Day
             ) throws {
-                let weekday = try Calendar::Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+                let weekday = try Calendar::Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
                 #expect(weekday == expectedWeekday)
 
                 if let foundationWeekdayValue = foundationWeekday(year: year, month: month, day: day) {
 
-                    let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Weekday
+                    let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Week.Day
                     switch foundationWeekdayValue {
                     case 1: foundationWeekdayEnum = .sunday
                     case 2: foundationWeekdayEnum = .monday
@@ -255,20 +256,21 @@
             }
 
             @Test
-            func `Weekday - Every Day in 2024 vs Foundation`() throws {
+            func `Weekday - Every Day in 2024 vs Foundation`() throws(Calendar::Calendar.Gregorian.Week.Day.Error) {
                 let year = 2024
                 let daysInMonths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                for month in 1...12 {
-                    for day in 1...daysInMonths[month - 1] {
-                        let weekday = try Calendar::Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+                for (index, days) in daysInMonths.enumerated() {
+                    let month = index + 1
+                    for day in 1...days {
+                        let weekday = try Calendar::Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
 
                         if let foundationWeekdayValue = foundationWeekday(
                             year: year,
                             month: month,
                             day: day
                         ) {
-                            let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Weekday
+                            let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Week.Day
                             switch foundationWeekdayValue {
                             case 1: foundationWeekdayEnum = .sunday
                             case 2: foundationWeekdayEnum = .monday
@@ -301,10 +303,10 @@
                 ]
             )
             func `Weekday - Dates before epoch vs Foundation`(year: Int, month: Int, day: Int) throws {
-                let weekday = try Calendar::Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+                let weekday = try Calendar::Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
 
                 if let foundationWeekdayValue = foundationWeekday(year: year, month: month, day: day) {
-                    let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Weekday
+                    let foundationWeekdayEnum: Calendar::Calendar.Gregorian.Week.Day
                     switch foundationWeekdayValue {
                     case 1: foundationWeekdayEnum = .sunday
                     case 2: foundationWeekdayEnum = .monday

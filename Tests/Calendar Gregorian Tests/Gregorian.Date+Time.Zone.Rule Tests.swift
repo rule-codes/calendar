@@ -4,8 +4,18 @@
     import Testing
     import Time
 
-    private func midnight(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws -> Int64 {
-        try Calendar.Gregorian.DateTime(year: year, month: month, day: day).instant().secondsSinceUnixEpoch
+    private func midnight(
+        _ year: Int,
+        _ month: Calendar.Gregorian.Month,
+        _ day: Int
+    ) throws(Calendar.Gregorian.Conversion.Error) -> Int64 {
+        let moment: Calendar.Gregorian.Moment
+        do throws(Calendar.Gregorian.Moment.Error) {
+            moment = try Calendar.Gregorian.Moment(year: year, month: month, day: day)
+        } catch {
+            preconditionFailure("\(year)-\(Int(month))-\(day) is no Gregorian date")
+        }
+        return try moment.instant().secondsSinceUnixEpoch
     }
 
     private func rule(at transition: Int64, from before: Int, to after: Int) -> Time.Zone.Rule {
@@ -83,7 +93,7 @@
             func `a local time in summer takes the summer offset`() throws {
                 let transition = try midnight(2026, .march, 29) + 3_600
                 let europe = rule(at: transition, from: 3_600, to: 7_200)
-                let local = try Calendar.Gregorian.DateTime(year: 2026, month: .july, day: 1, hour: 12)
+                let local = try Calendar.Gregorian.Moment(year: 2026, month: .july, day: 1, hour: 12)
                 #expect(try local.instant(in: europe).secondsSinceUnixEpoch == midnight(2026, .july, 1) + 36_000)
             }
 
@@ -91,7 +101,7 @@
             func `an ambiguous local time resolves to the earlier instant`() throws {
                 let transition = try midnight(2026, .october, 25) + 3_600
                 let europe = rule(at: transition, from: 7_200, to: 3_600)
-                let local = try Calendar.Gregorian.DateTime(year: 2026, month: .october, day: 25, hour: 2, minute: 30)
+                let local = try Calendar.Gregorian.Moment(year: 2026, month: .october, day: 25, hour: 2, minute: 30)
                 #expect(try local.instant(in: europe).secondsSinceUnixEpoch == transition - 1_800)
             }
 
@@ -99,7 +109,7 @@
             func `a skipped local time resolves to the later instant`() throws {
                 let transition = try midnight(2026, .march, 29) + 3_600
                 let europe = rule(at: transition, from: 3_600, to: 7_200)
-                let local = try Calendar.Gregorian.DateTime(year: 2026, month: .march, day: 29, hour: 2, minute: 30)
+                let local = try Calendar.Gregorian.Moment(year: 2026, month: .march, day: 29, hour: 2, minute: 30)
                 #expect(try local.instant(in: europe).secondsSinceUnixEpoch == transition + 1_800)
             }
 
@@ -111,7 +121,7 @@
                 let after = Time.Instant(secondsSinceUnixEpoch: transition)
                 #expect(try before.gregorian(in: europe).hour.value == 1)
                 #expect(try after.gregorian(in: europe).hour.value == 3)
-                #expect(try Calendar.Gregorian.DateTime(instant: after, in: europe) == after.gregorian(in: europe))
+                #expect(try Calendar.Gregorian.Moment(instant: after, in: europe) == after.gregorian(in: europe))
                 #expect(try after.gregorian(in: europe).instant(in: europe) == after)
             }
 

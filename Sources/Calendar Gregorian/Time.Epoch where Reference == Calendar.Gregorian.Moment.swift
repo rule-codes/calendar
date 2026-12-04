@@ -1,8 +1,8 @@
 #if Gregorian
-    @_spi(Internal) public import Calendar
-    @_spi(Internal) public import Time
+    public import Calendar
+    public import Time
 
-    extension Time.Epoch where Reference == Calendar.Gregorian.DateTime {
+    extension Time.Epoch where Reference == Calendar.Gregorian.Moment {
 
         public static var unix: Self {
             Self(
@@ -60,7 +60,7 @@
             )
         }
 
-        public static var windowsFileTime: Self {
+        public static var windows: Self {
             Self(
                 referenceDate: .init(
                     _unchecked: (),
@@ -88,6 +88,10 @@
             )
         }
 
+        @available(*, deprecated, renamed: "windows")
+        public static var windowsFileTime: Self { windows }
+
+        @available(*, deprecated, renamed: "Calendar.Gregorian.Conversion")
         public typealias Conversion = Calendar.Gregorian.Conversion
     }
 #endif

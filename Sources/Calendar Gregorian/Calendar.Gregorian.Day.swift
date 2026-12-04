@@ -6,25 +6,25 @@
     extension Calendar.Gregorian {
 
         public struct Day {
-            public let offset: DayNumber.Offset
+            public let offset: Calendar.Day.Offset
 
-            public init(_ offset: DayNumber.Offset) { self.offset = offset }
+            public init(_ offset: Calendar.Day.Offset) { self.offset = offset }
         }
     }
 
     extension Calendar.Gregorian.Day {
-        public init(_ days: Int) {
-            self.init(DayNumber.Offset(Difference(days)))
+        public init(_ days: some BinaryInteger) {
+            self.init(Calendar.Day.Offset(Difference(Int(days))))
         }
 
         public static var zero: Self { Self(0) }
 
         public static prefix func - (days: Self) -> Self {
-            Self(DayNumber.Offset(-days.offset.underlying))
+            Self(Calendar.Day.Offset(-days.offset.underlying))
         }
 
         public static func + (lhs: Self, rhs: Self) throws(Difference.Error) -> Self {
-            Self(DayNumber.Offset(try lhs.offset.underlying.add.exact(rhs.offset.underlying)))
+            Self(Calendar.Day.Offset(try lhs.offset.underlying.add.exact(rhs.offset.underlying)))
         }
     }
 

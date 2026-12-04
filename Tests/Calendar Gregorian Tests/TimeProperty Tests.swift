@@ -54,9 +54,9 @@
                 arguments: generateTestDates()
             )
             func `Property: Epoch conversion matches Foundation`(year: Int, month: Int, day: Int) throws {
-                let time = try GregorianDateTime(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+                let time = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
 
-                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -87,10 +87,10 @@
                 arguments: generateTestDates()
             )
             func `Property: Epoch round-trip matches original`(year: Int, month: Int, day: Int) throws {
-                let original = try GregorianDateTime(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
+                let original = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
 
-                let epochSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: original)
-                let roundTrip = GregorianDateTime(secondsSinceEpoch: Int(epochSeconds))
+                let epochSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: original)
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(epochSeconds))
 
                 #expect(roundTrip.year.rawValue == original.year.rawValue)
                 #expect(roundTrip.month == original.month)
@@ -104,7 +104,7 @@
                 arguments: generateTestDates()
             )
             func `Property: Weekday calculation matches Foundation`(year: Int, month: Int, day: Int) throws {
-                let weekday = try Calendar::Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+                let weekday = try Calendar::Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -122,7 +122,7 @@
 
                 let foundationWeekdayValue = calendar.component(.weekday, from: foundationDate)
 
-                let foundationWeekday: Calendar::Calendar.Gregorian.Weekday
+                let foundationWeekday: Calendar::Calendar.Gregorian.Week.Day
                 switch foundationWeekdayValue {
                 case 1: foundationWeekday = .sunday
                 case 2: foundationWeekday = .monday
@@ -147,7 +147,7 @@
                 date: (year: Int, month: Int, day: Int),
                 time: (hour: Int, minute: Int, second: Int)
             ) throws {
-                let ourTime = try GregorianDateTime(
+                let ourTime = try Calendar::Calendar.Gregorian.Moment(
                     year: date.year,
                     month: date.month,
                     day: date.day,
@@ -156,7 +156,7 @@
                     second: time.second
                 )
 
-                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: ourTime)
+                let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: ourTime)
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -184,7 +184,7 @@
                     "Epoch mismatch for \(date.year)-\(date.month)-\(date.day) \(time.hour):\(time.minute):\(time.second)"
                 )
 
-                let roundTrip = GregorianDateTime(secondsSinceEpoch: Int(ourSeconds))
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
                 #expect(roundTrip.year.rawValue == date.year)
                 #expect(roundTrip.month == date.month)
                 #expect(roundTrip.day == date.day)
@@ -199,10 +199,7 @@
                 }
             )
             func `Property: Days in month matches Foundation`(year: Int, month: Int) {
-                let ourDays = Calendar::Calendar.Gregorian.daysInMonth(
-                    Calendar::Calendar.Gregorian.Year(year),
-                    Calendar::Calendar.Gregorian.Month(unchecked: month)
-                )
+                let ourDays = Calendar::Calendar.Gregorian.days(in: Calendar::Calendar.Gregorian.Year(year))[Int(Calendar::Calendar.Gregorian.Month(unchecked: month)) - 1]
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -259,16 +256,17 @@
             }
 
             @Test
-            func `Property: Every day from 2020-2024 matches Foundation`() throws {
-                try (2020...2024).forEach { year in
+            func `Property: Every day from 2020-2024 matches Foundation`() throws(Calendar::Calendar.Gregorian.Moment.Error) {
+                for year in 2020...2024 {
                     let daysInMonths =
                         Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(year))
                         ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
                         : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                    for month in 1...12 {
-                        for day in 1...daysInMonths[month - 1] {
-                            let time = try GregorianDateTime(
+                    for (index, days) in daysInMonths.enumerated() {
+                        let month = index + 1
+                        for day in 1...days {
+                            let time = try Calendar::Calendar.Gregorian.Moment(
                                 year: year,
                                 month: month,
                                 day: day,
@@ -276,7 +274,7 @@
                                 minute: 0,
                                 second: 0
                             )
-                            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.secondsSinceEpoch(from: time)
+                            let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
                             var calendar = Foundation.Calendar(identifier: .gregorian)
                             calendar.timeZone = TimeZone.gmt
@@ -304,10 +302,10 @@
                                 "Mismatch on \(year)-\(month)-\(day)"
                             )
 
-                            let weekday = try Calendar::Calendar.Gregorian.Weekday(year: year, month: month, day: day)
+                            let weekday = time.weekday
                             let foundationWeekdayValue = calendar.component(.weekday, from: foundationDate)
 
-                            let foundationWeekday: Calendar::Calendar.Gregorian.Weekday
+                            let foundationWeekday: Calendar::Calendar.Gregorian.Week.Day
                             switch foundationWeekdayValue {
                             case 1: foundationWeekday = .sunday
                             case 2: foundationWeekday = .monday

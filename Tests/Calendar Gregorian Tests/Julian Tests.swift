@@ -32,24 +32,24 @@
                 @Test
                 func `time To Julian Day J2000`() throws {
 
-                    let time = try Calendar.Gregorian.DateTime(year: 2000, month: 1, day: 1, hour: 12, minute: 0, second: 0)
-                    let jd = try Calendar.Gregorian.Julian.Day(time)
+                    let time = try Calendar.Gregorian.Moment(year: 2000, month: 1, day: 1, hour: 12, minute: 0, second: 0)
+                    let jd = try Calendar.Gregorian.Julian.Day.from(time)
                     #expect(abs(jd.underlying - 2_451_545.0) < 0.0001)
                 }
 
                 @Test
                 func `time To Julian Day Unix Epoch`() throws {
 
-                    let time = try Calendar.Gregorian.DateTime(year: 1970, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-                    let jd = try Calendar.Gregorian.Julian.Day(time)
+                    let time = try Calendar.Gregorian.Moment(year: 1970, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+                    let jd = try Calendar.Gregorian.Julian.Day.from(time)
                     #expect(abs(jd.underlying - 2_440_587.5) < 0.0001)
                 }
 
                 @Test
                 func `time To Julian Day Midnight`() throws {
 
-                    let time = try Calendar.Gregorian.DateTime(year: 2024, month: 6, day: 15, hour: 0, minute: 0, second: 0)
-                    let jd = try Calendar.Gregorian.Julian.Day(time)
+                    let time = try Calendar.Gregorian.Moment(year: 2024, month: 6, day: 15, hour: 0, minute: 0, second: 0)
+                    let jd = try Calendar.Gregorian.Julian.Day.from(time)
                     let fractionalPart = jd.underlying - Double(Int(jd.underlying))
                     #expect(abs(fractionalPart - 0.5) < 0.0001)
                 }
@@ -57,8 +57,8 @@
                 @Test
                 func `time To Julian Day Noon`() throws {
 
-                    let time = try Calendar.Gregorian.DateTime(year: 2024, month: 6, day: 15, hour: 12, minute: 0, second: 0)
-                    let jd = try Calendar.Gregorian.Julian.Day(time)
+                    let time = try Calendar.Gregorian.Moment(year: 2024, month: 6, day: 15, hour: 12, minute: 0, second: 0)
+                    let jd = try Calendar.Gregorian.Julian.Day.from(time)
                     let fractionalPart = jd.underlying - Double(Int(jd.underlying))
                     #expect(fractionalPart < 0.0001 || fractionalPart > 0.9999)
                 }
@@ -66,7 +66,7 @@
                 @Test
                 func `julian Day To Time J2000`() throws {
                     let jd = Calendar.Gregorian.Julian.Day.j2000
-                    let time = try Calendar.Gregorian.DateTime(jd)
+                    let time = try Calendar.Gregorian.Moment(jd)
                     #expect(time.year.rawValue == 2000)
                     #expect(time.month.rawValue == 1)
                     #expect(time.day.rawValue == 1)
@@ -76,7 +76,7 @@
                 @Test
                 func `julian Day To Time Unix Epoch`() throws {
                     let jd = Calendar.Gregorian.Julian.Day.unixEpoch
-                    let time = try Calendar.Gregorian.DateTime(jd)
+                    let time = try Calendar.Gregorian.Moment(jd)
                     #expect(time.year.rawValue == 1970)
                     #expect(time.month.rawValue == 1)
                     #expect(time.day.rawValue == 1)
@@ -85,7 +85,7 @@
 
                 @Test
                 func `round Trip Time To Julian Day`() throws {
-                    let original = try Calendar.Gregorian.DateTime(
+                    let original = try Calendar.Gregorian.Moment(
                         year: 2024,
                         month: 7,
                         day: 20,
@@ -93,8 +93,8 @@
                         minute: 30,
                         second: 45
                     )
-                    let jd = try Calendar.Gregorian.Julian.Day(original)
-                    let restored = try Calendar.Gregorian.DateTime(jd)
+                    let jd = try Calendar.Gregorian.Julian.Day.from(original)
+                    let restored = try Calendar.Gregorian.Moment(jd)
 
                     #expect(restored.year.rawValue == original.year.rawValue)
                     #expect(restored.month.rawValue == original.month.rawValue)
@@ -149,7 +149,7 @@
                 @Test
                 func `instant To Julian Day`() throws {
                     let instant = Time.Instant(secondsSinceUnixEpoch: 0)
-                    let jd = Calendar.Gregorian.Julian.Day(instant)
+                    let jd = Calendar.Gregorian.Julian.Day.from(instant)
                     #expect(abs(jd.underlying - 2_440_587.5) < 0.0001)
                 }
 
@@ -168,7 +168,7 @@
                         secondsSinceUnixEpoch: 1_000_000_000,
                         nanosecondFraction: 500_000_000
                     )
-                    let jd = Calendar.Gregorian.Julian.Day(original)
+                    let jd = Calendar.Gregorian.Julian.Day.from(original)
                     let restored = try Time.Instant(jd)
 
                     #expect(restored.secondsSinceUnixEpoch == original.secondsSinceUnixEpoch)

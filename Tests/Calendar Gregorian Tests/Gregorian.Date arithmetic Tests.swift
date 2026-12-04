@@ -3,7 +3,7 @@
     import Calendar_Gregorian
     import Testing
 
-    private func date(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws -> Calendar.Gregorian.Date {
+    private func date(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws(Calendar.Gregorian.Month.Day.Error) -> Calendar.Gregorian.Date {
         try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(year), month: month, day: day)
     }
 
@@ -63,8 +63,8 @@
                 #expect(try tuesday.next(.monday) == date(2026, .october, 5))
             }
 
-            @Test(arguments: Calendar.Gregorian.Weekday.allCases)
-            func `next weekday lands within a week on that weekday`(_ weekday: Calendar.Gregorian.Weekday) throws {
+            @Test(arguments: Calendar.Gregorian.Week.Day.allCases)
+            func `next weekday lands within a week on that weekday`(_ weekday: Calendar.Gregorian.Week.Day) throws {
                 try (1...7).forEach { day in
                     let start = try date(2026, .september, day)
                     let next = try start.next(weekday)
