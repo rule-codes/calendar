@@ -13,6 +13,11 @@ let package = Package(
             targets: ["Calendar Foundation Integration"]
         ),
         .library(name: "Calendar Test Support", targets: ["Calendar Test Support"]),
+        .library(name: "Calendar Gregorian", targets: ["Calendar Gregorian"]),
+    ],
+    traits: [
+        .trait(name: "Gregorian", description: "Calendar.Gregorian, the proleptic Gregorian calendar"),
+        .trait(name: "Julian", description: "Julian integration of Calendar.Gregorian", enabledTraits: ["Gregorian"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/coordinate", branch: "main"),
@@ -24,6 +29,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
+        .package(url: "https://github.com/rule-codes/translation", branch: "main"),
+        .package(url: "https://github.com/rule-codes/rational", branch: "main"),
     ],
     targets: [
         .target(
@@ -71,6 +78,41 @@ let package = Package(
                 .target(name: "Calendar Test Support"),
             ],
             path: "Tests/Calendar Tests"
+        ),
+        .target(
+            name: "Calendar Gregorian",
+            dependencies: [
+                .target(name: "Calendar"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Magnitude", package: "magnitude"),
+                .product(name: "Polarity", package: "polarity"),
+                .product(name: "Translation", package: "translation"),
+                .product(name: "Difference", package: "difference"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "Calendar Gregorian Tests",
+            dependencies: [
+                .product(name: "Rational", package: "rational"),
+                .target(name: "Calendar Gregorian"),
+                .target(name: "Calendar"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Magnitude", package: "magnitude"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Difference", package: "difference"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "Gregorian Julian Tests",
+            dependencies: [
+                .target(name: "Calendar Gregorian"),
+                .target(name: "Calendar"),
+                .product(name: "Time", package: "time"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

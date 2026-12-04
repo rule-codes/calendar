@@ -11,17 +11,17 @@ private final class LocalDate {
 
 private final class LocalContext { var origin: Int64 = 10 }
 
-private func makeCalendar() -> sending Calendar<LocalDate> {
+private func makeCalendar() -> sending Calendar.System<LocalDate> {
     let context = LocalContext()
-    return Calendar(
-        dayNumber: { date throws(Calendar<LocalDate>.Encode.Error) in
+    return Calendar.System(
+        dayNumber: { date throws(Calendar.System<LocalDate>.Encode.Error) in
             do throws(DayNumber.Error) {
                 return try DayNumber(rawValue: date.value).adding(context.origin)
             } catch {
                 throw .unsupported
             }
         },
-        date: { day throws(Calendar<LocalDate>.Decode.Error) in
+        date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
             do throws(Difference.Error) {
                 return LocalDate(
                     Int64(
@@ -37,11 +37,11 @@ private func makeCalendar() -> sending Calendar<LocalDate> {
 }
 
 private actor CalendarReceiver {
-    private var calendar: Calendar<LocalDate>?
+    private var calendar: Calendar.System<LocalDate>?
 }
 
 extension CalendarReceiver {
-    func store(_ calendar: sending Calendar<LocalDate>) { self.calendar = calendar }
+    func store(_ calendar: sending Calendar.System<LocalDate>) { self.calendar = calendar }
     func dayNumber() throws -> Int64? { try calendar?.dayNumber(of: LocalDate(2)).rawValue }
 }
 
@@ -83,15 +83,15 @@ extension `CalendarIsolation Tests` {
 
         @Test func `ordinary closures can retain locally aliased state`() throws {
             let context = LocalContext()
-            let calendar = Calendar<LocalDate>(
-                dayNumber: { date throws(Calendar<LocalDate>.Encode.Error) in
+            let calendar = Calendar.System<LocalDate>(
+                dayNumber: { date throws(Calendar.System<LocalDate>.Encode.Error) in
                     do throws(DayNumber.Error) {
                         return try DayNumber(rawValue: date.value).adding(context.origin)
                     } catch {
                         throw .unsupported
                     }
                 },
-                date: { day throws(Calendar<LocalDate>.Decode.Error) in
+                date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
                     do throws(Difference.Error) {
                         return LocalDate(
                             Int64(

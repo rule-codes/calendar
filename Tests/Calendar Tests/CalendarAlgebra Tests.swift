@@ -12,15 +12,15 @@ private struct WeekDate: Equatable {
     let weekday: Int
 }
 
-private func weekCalendar() -> sending Calendar<WeekDate> {
-    Calendar(
-        dayNumber: { date throws(Calendar<WeekDate>.Encode.Error) in
+private func weekCalendar() -> sending Calendar.System<WeekDate> {
+    Calendar.System(
+        dayNumber: { date throws(Calendar.System<WeekDate>.Encode.Error) in
             guard (1...7).contains(date.weekday) else { throw .unsupported }
             let value = Int128(date.week) * 7 + Int128(date.weekday - 1)
             guard let rawValue = Int64(exactly: value) else { throw .unsupported }
             return DayNumber(rawValue: rawValue)
         },
-        date: { day throws(Calendar<WeekDate>.Decode.Error) in
+        date: { day throws(Calendar.System<WeekDate>.Decode.Error) in
             let quotient = day.rawValue / 7
             let remainder = day.rawValue % 7
             return WeekDate(
@@ -65,9 +65,9 @@ extension `CalendarAlgebra Tests` {
             throws
         {
             let source = weekCalendar()
-            let target = Calendar<DayNumber>(
-                dayNumber: { day throws(Calendar<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar<DayNumber>.Decode.Error) in day }
+            let target = Calendar.System<DayNumber>(
+                dayNumber: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
+                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
             )
             let date = WeekDate(week: 42, weekday: 3)
             let converted = try source.convert(date, to: target)
@@ -76,65 +76,65 @@ extension `CalendarAlgebra Tests` {
         }
 
         @Test func `partial domains report typed errors`() {
-            let calendar = Calendar<String>(
-                dayNumber: { value throws(Calendar<String>.Encode.Error) in
+            let calendar = Calendar.System<String>(
+                dayNumber: { value throws(Calendar.System<String>.Encode.Error) in
                     guard value == "origin" else { throw .unsupported }
                     return DayNumber(rawValue: 0)
                 },
-                date: { day throws(Calendar<String>.Decode.Error) in
+                date: { day throws(Calendar.System<String>.Decode.Error) in
                     guard day.rawValue == 0 else { throw .unsupported(day) }
                     return "origin"
                 }
             )
-            #expect(throws: Calendar<String>.Encode.Error.unsupported) {
+            #expect(throws: Calendar.System<String>.Encode.Error.unsupported) {
                 try calendar.dayNumber(of: "missing")
             }
-            #expect(throws: Calendar<String>.Error.decode(.unsupported(DayNumber(rawValue: 1)))) {
+            #expect(throws: Calendar.System<String>.Error.decode(.unsupported(DayNumber(rawValue: 1)))) {
                 try calendar.adding(days: 1, to: "origin")
             }
         }
 
         @Test func `composed operations preserve leaf errors`() {
-            let origin = Calendar<String>(
-                dayNumber: { value throws(Calendar<String>.Encode.Error) in
+            let origin = Calendar.System<String>(
+                dayNumber: { value throws(Calendar.System<String>.Encode.Error) in
                     guard value == "origin" else { throw .unsupported }
                     return DayNumber(rawValue: 0)
                 },
-                date: { day throws(Calendar<String>.Decode.Error) in
+                date: { day throws(Calendar.System<String>.Decode.Error) in
                     guard day.rawValue == 0 else { throw .unsupported(day) }
                     return "origin"
                 }
             )
-            let identity = Calendar<DayNumber>(
-                dayNumber: { day throws(Calendar<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar<DayNumber>.Decode.Error) in day }
+            let identity = Calendar.System<DayNumber>(
+                dayNumber: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
+                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
             )
             let missing = DayNumber(rawValue: 1)
-            #expect(throws: Calendar<String>.Decode.Error.unsupported(missing)) {
+            #expect(throws: Calendar.System<String>.Decode.Error.unsupported(missing)) {
                 try origin.date(on: missing)
             }
-            #expect(throws: Calendar<String>.Error.encode(.unsupported)) {
+            #expect(throws: Calendar.System<String>.Error.encode(.unsupported)) {
                 try origin.adding(days: 0, to: "missing")
             }
-            #expect(throws: Calendar<String>.Error.encode(.unsupported)) {
+            #expect(throws: Calendar.System<String>.Error.encode(.unsupported)) {
                 try origin.distance(from: "origin", to: "missing")
             }
-            #expect(throws: Calendar<String>.Error.encode(.unsupported)) {
+            #expect(throws: Calendar.System<String>.Error.encode(.unsupported)) {
                 try origin.convert("missing", to: identity)
             }
-            #expect(throws: Calendar<DayNumber>.Error.decode(.unsupported(missing))) {
+            #expect(throws: Calendar.System<DayNumber>.Error.decode(.unsupported(missing))) {
                 try identity.convert(missing, to: origin)
             }
-            #expect(throws: Calendar<DayNumber>.Error.arithmetic(.overflow)) {
+            #expect(throws: Calendar.System<DayNumber>.Error.arithmetic(.overflow)) {
                 try identity.adding(days: 1, to: DayNumber(rawValue: .max))
             }
         }
 
         @Test func `nested errors preserve their cases and checked conformances`() {
             func requireError<Value: Swift::Error & Equatable & Sendable>(_ value: Value) {}
-            let encode = Calendar<String>.Encode.Error.unsupported
-            let decode = Calendar<String>.Decode.Error.unsupported(.init(rawValue: 1))
-            let composed = Calendar<String>.Error.decode(decode)
+            let encode = Calendar.System<String>.Encode.Error.unsupported
+            let decode = Calendar.System<String>.Decode.Error.unsupported(.init(rawValue: 1))
+            let composed = Calendar.System<String>.Error.decode(decode)
             requireError(encode)
             requireError(decode)
             requireError(composed)
@@ -154,9 +154,9 @@ extension `CalendarAlgebra Tests` {
         }
 
         @Test func `full coordinate range has a representable displacement`() throws {
-            let calendar = Calendar<DayNumber>(
-                dayNumber: { day throws(Calendar<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar<DayNumber>.Decode.Error) in day }
+            let calendar = Calendar.System<DayNumber>(
+                dayNumber: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
+                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
             )
             let start = DayNumber(rawValue: .min)
             let end = DayNumber(rawValue: .max)
@@ -166,7 +166,7 @@ extension `CalendarAlgebra Tests` {
             #expect(backward.underlying == -forward.underlying)
             #expect(try calendar.adding(days: forward, to: start) == end)
             #expect(try calendar.adding(days: backward, to: end) == start)
-            #expect(throws: Calendar<DayNumber>.Error.arithmetic(.overflow)) {
+            #expect(throws: Calendar.System<DayNumber>.Error.arithmetic(.overflow)) {
                 try calendar.adding(days: forward, to: end)
             }
         }

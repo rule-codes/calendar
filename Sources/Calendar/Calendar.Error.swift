@@ -1,4 +1,4 @@
-extension Calendar {
+extension Calendar.System {
     public enum Error: Swift::Error, Swift::Equatable {
         case encode(Encode.Error)
         case decode(Decode.Error)
