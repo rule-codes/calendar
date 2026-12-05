@@ -11,37 +11,37 @@ extension `CalendarCorrespondence Tests` {
         func `first class directions retain their leaf failure domains`() throws {
             let encode = Calendar.System<String>.Encode { value throws(Calendar.System<String>.Encode.Error) in
                 guard value == "origin" else { throw .unsupported }
-                return DayNumber(rawValue: 0)
+                return Calendar.Day(rawValue: 0)
             }
             let decode = Calendar.System<String>.Decode { day throws(Calendar.System<String>.Decode.Error) in
                 guard day.rawValue == 0 else { throw .unsupported(day) }
                 return "origin"
             }
             let calendar = Calendar.System(encode: encode, decode: decode)
-            #expect(try encode("origin") == DayNumber(rawValue: 0))
-            #expect(try decode(DayNumber(rawValue: 0)) == "origin")
-            #expect(try calendar.encode("origin") == calendar.dayNumber(of: "origin"))
+            #expect(try encode("origin") == Calendar.Day(rawValue: 0))
+            #expect(try decode(Calendar.Day(rawValue: 0)) == "origin")
+            #expect(try calendar.encode("origin") == calendar.day(of: "origin"))
             #expect(
-                try calendar.decode(DayNumber(rawValue: 0)) == calendar.date(on: DayNumber(rawValue: 0))
+                try calendar.decode(Calendar.Day(rawValue: 0)) == calendar.date(on: Calendar.Day(rawValue: 0))
             )
             #expect(throws: Calendar.System<String>.Encode.Error.unsupported) {
                 try calendar.encode("missing")
             }
-            #expect(throws: Calendar.System<String>.Decode.Error.unsupported(DayNumber(rawValue: 1))) {
-                try calendar.decode(DayNumber(rawValue: 1))
+            #expect(throws: Calendar.System<String>.Decode.Error.unsupported(Calendar.Day(rawValue: 1))) {
+                try calendar.decode(Calendar.Day(rawValue: 1))
             }
         }
 
         @Test(arguments: [Int64.min, -1, 0, 1, Int64.max])
         func `calendar correspondences compose through shared fixed coordinates`(rawValue: Int64) throws {
             let source = Calendar.System<Int64>(
-                dayNumber: { value throws(Calendar.System<Int64>.Encode.Error) in
-                    DayNumber(rawValue: value)
+                day: { value throws(Calendar.System<Int64>.Encode.Error) in
+                    Calendar.Day(rawValue: value)
                 },
                 date: { day throws(Calendar.System<Int64>.Decode.Error) in day.rawValue }
             )
-            let target = Calendar.System<DayNumber>(
-                dayNumber: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
+            let target = Calendar.System<Calendar.Day>(
+                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
                 date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
             )
             let conversion = source.correspondence.appending(target.correspondence.reversed)

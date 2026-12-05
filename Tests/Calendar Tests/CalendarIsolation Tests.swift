@@ -14,9 +14,9 @@ private final class LocalContext { var origin: Int64 = 10 }
 private func makeCalendar() -> sending Calendar.System<LocalDate> {
     let context = LocalContext()
     return Calendar.System(
-        dayNumber: { date throws(Calendar.System<LocalDate>.Encode.Error) in
+        day: { date throws(Calendar.System<LocalDate>.Encode.Error) in
             do throws(DayNumber.Error) {
-                return try DayNumber(rawValue: date.value).adding(context.origin)
+                return try Calendar.Day(rawValue: date.value).adding(context.origin)
             } catch {
                 throw .unsupported
             }
@@ -24,7 +24,7 @@ private func makeCalendar() -> sending Calendar.System<LocalDate> {
         date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
             do throws(Difference.Error) {
                 return LocalDate(
-                    Int64(try Int(DayNumber(rawValue: context.origin).distance(to: day).underlying))
+                    Int64(try Int(Calendar.Day(rawValue: context.origin).distance(to: day).underlying))
                 )
             } catch {
                 throw .unsupported(day)
@@ -39,19 +39,22 @@ private actor CalendarReceiver {
 
 extension CalendarReceiver {
     func store(_ calendar: sending Calendar.System<LocalDate>) { self.calendar = calendar }
-    func dayNumber() throws -> Int64? { try calendar?.dayNumber(of: LocalDate(2)).rawValue }
+    func day() throws(Calendar.System<LocalDate>.Encode.Error) -> Int64? {
+        guard let calendar else { return nil }
+        return Int64(try calendar.day(of: LocalDate(2)))
+    }
 }
 
 private actor DateTimeReceiver {
-    private var dateTime: DateTime<LocalDate>?
+    private var dateTime: Calendar.Moment<LocalDate>?
 }
 
 extension DateTimeReceiver {
-    func store(_ dateTime: sending DateTime<LocalDate>) { self.dateTime = dateTime }
+    func store(_ dateTime: sending Calendar.Moment<LocalDate>) { self.dateTime = dateTime }
     func value() -> Int64? { dateTime?.date.value }
 }
 
-private func makeDateTime() -> sending DateTime<LocalDate> { DateTime(date: LocalDate(42)) }
+private func makeDateTime() -> sending Calendar.Moment<LocalDate> { Calendar.Moment(date: LocalDate(42)) }
 private func requireSendable<T: Sendable>(_ value: T) {}
 private struct EqualityOnly: Equatable { let value: Int }
 
@@ -62,18 +65,18 @@ extension `CalendarIsolation Tests` {
         @Test func `local construction does not transfer aliases`() throws {
             let date = LocalDate(1)
             let calendar = makeCalendar()
-            let value = DateTime(date: date)
+            let value = Calendar.Moment(date: date)
             #expect(value.date === date)
-            #expect(try calendar.dayNumber(of: date).rawValue == 11)
-            #expect(try calendar.date(on: DayNumber(rawValue: 11)).value == date.value)
+            #expect(try calendar.day(of: date).rawValue == 11)
+            #expect(try calendar.date(on: Calendar.Day(rawValue: 11)).value == date.value)
         }
 
         @Test func `equality does not require hashability`() {
-            #expect(DateTime(date: EqualityOnly(value: 1)) == DateTime(date: EqualityOnly(value: 1)))
+            #expect(Calendar.Moment(date: EqualityOnly(value: 1)) == Calendar.Moment(date: EqualityOnly(value: 1)))
         }
 
         @Test func `conditional hashability and sendability remain available`() {
-            let value = DateTime(date: DayNumber(rawValue: 42))
+            let value = Calendar.Moment(date: Calendar.Day(rawValue: 42))
             requireSendable(value)
             #expect(Set([value, value]).count == 1)
         }
@@ -81,9 +84,9 @@ extension `CalendarIsolation Tests` {
         @Test func `ordinary closures can retain locally aliased state`() throws {
             let context = LocalContext()
             let calendar = Calendar.System<LocalDate>(
-                dayNumber: { date throws(Calendar.System<LocalDate>.Encode.Error) in
+                day: { date throws(Calendar.System<LocalDate>.Encode.Error) in
                     do throws(DayNumber.Error) {
-                        return try DayNumber(rawValue: date.value).adding(context.origin)
+                        return try Calendar.Day(rawValue: date.value).adding(context.origin)
                     } catch {
                         throw .unsupported
                     }
@@ -91,7 +94,7 @@ extension `CalendarIsolation Tests` {
                 date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
                     do throws(Difference.Error) {
                         return LocalDate(
-                            Int64(try Int(DayNumber(rawValue: context.origin).distance(to: day).underlying))
+                            Int64(try Int(Calendar.Day(rawValue: context.origin).distance(to: day).underlying))
                         )
                     } catch {
                         throw .unsupported(day)
@@ -99,14 +102,14 @@ extension `CalendarIsolation Tests` {
                 }
             )
             #expect(context.origin == 10)
-            #expect(try calendar.dayNumber(of: LocalDate(1)).rawValue == 11)
+            #expect(try calendar.day(of: LocalDate(1)).rawValue == 11)
         }
 
         @Test func `captured calendar state can be transferred as one region`() async throws {
             let receiver = CalendarReceiver()
             let calendar = makeCalendar()
             await receiver.store(calendar)
-            #expect(try await receiver.dayNumber() == 12)
+            #expect(try await receiver.day() == 12)
         }
 
         @Test func `non sendable date time can be transferred as one region`() async {
