@@ -158,7 +158,7 @@
             func `julian Day To Instant`() throws {
                 let jd = Calendar.Gregorian.Julian.Day.unixEpoch
                 let instant = try Time.Instant(jd)
-                #expect(instant.secondsSinceUnixEpoch == 0)
+                #expect(instant.seconds == 0)
             }
 
             @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
@@ -171,9 +171,9 @@
                 let jd = Calendar.Gregorian.Julian.Day(original)
                 let restored = try Time.Instant(jd)
 
-                #expect(restored.secondsSinceUnixEpoch == original.secondsSinceUnixEpoch)
+                #expect(restored.seconds == original.seconds)
 
-                #expect(abs(restored.nanosecondFraction - original.nanosecondFraction) < 100_000)
+                #expect(abs(restored.nanoseconds - original.nanoseconds) < 100_000)
             }
         }
     }

@@ -29,8 +29,8 @@
 
         public init(_ instant: Time.Instant) {
             self.init(
-                _unchecked: 2_440_587.5 + Double(instant.secondsSinceUnixEpoch) / 86400
-                    + Double(instant.nanosecondFraction) / 86_400_000_000_000
+                _unchecked: 2_440_587.5 + Double(instant.seconds) / 86400
+                    + Double(instant.nanoseconds) / 86_400_000_000_000
             )
         }
         public static func from(_ instant: Time.Instant) -> Self { Self(instant) }

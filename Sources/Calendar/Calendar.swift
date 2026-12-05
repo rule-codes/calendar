@@ -46,7 +46,7 @@ extension Calendar.System {
 extension Calendar.System {
     @_disfavoredOverload
     public func adding(days: Int64, to date: Date) throws(Calendar.System<Date>.Error) -> Date {
-        try adding(days: DayNumber.Offset(Int(days)), to: date)
+        try adding(days: DayNumber.Offset(exactly: Int(days)), to: date)
     }
 
     public func adding(days: DayNumber.Offset, to date: Date) throws(Calendar.System<Date>.Error) -> Date {

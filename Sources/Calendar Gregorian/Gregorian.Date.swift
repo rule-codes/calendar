@@ -111,7 +111,7 @@ extension Calendar.Gregorian.Date {
 
     public func start(in rule: Time.Zone.Rule) throws(Calendar.Gregorian.Conversion.Error) -> Time.Instant {
         let days = Calendar.Gregorian.fixedDay(year: year, month: month, day: day) - Calendar.Gregorian.Conversion.unixEpochDay
-        guard let seconds = Int64(exactly: days * Int128(Time.Conversion.secondsPerDay)) else {
+        guard let seconds = Int64(exactly: days * Int128(Time.Conversion.Seconds.day)) else {
             throw .overflow
         }
         do throws(Time.Instant.Error) {

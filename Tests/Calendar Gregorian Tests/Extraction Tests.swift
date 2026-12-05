@@ -26,10 +26,10 @@ import Time
             (.tai, 1958, 1, 1), (.windowsFileTime, 1601, 1, 1), (.appleAbsolute, 2001, 1, 1),
         ]
         for (epoch, year, month, day) in origins {
-            #expect(epoch.referenceDate.year.rawValue == year)
-            #expect(epoch.referenceDate.month.rawValue == month)
-            #expect(epoch.referenceDate.day.rawValue == day)
-            #expect(epoch == Time.Epoch(referenceDate: epoch.referenceDate))
+            #expect(epoch.reference.year.rawValue == year)
+            #expect(epoch.reference.month.rawValue == month)
+            #expect(epoch.reference.day.rawValue == day)
+            #expect(epoch == Time.Epoch(reference: epoch.reference))
         }
         let reference = try GregorianDateTime(
             year: 2024,
@@ -42,8 +42,8 @@ import Time
             microsecond: 456,
             nanosecond: 789
         )
-        let epoch = Time.Epoch(referenceDate: reference)
-        #expect(epoch.referenceDate == reference)
+        let epoch = Time.Epoch(reference: reference)
+        #expect(epoch.reference == reference)
     }
 
     @Test(arguments: [Int64(-1), 0, 1, 1_704_067_200])
@@ -62,11 +62,11 @@ import Time
 
     @Test func `weekday uses the gregorian day coordinate across negative years`() throws {
         let last = try GregorianDateTime(year: -497, month: 12, day: 31, hour: 0, minute: 0, second: 0)
-        let next = GregorianDateTime(secondsSinceEpoch: Int(last.secondsSinceEpoch) + Time.Conversion.secondsPerDay)
+        let next = GregorianDateTime(secondsSinceEpoch: Int(last.secondsSinceEpoch) + Time.Conversion.Seconds.day)
         let week: [Calendar::Calendar.Gregorian.Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
         let index = try #require(week.firstIndex(of: last.weekday))
         #expect(next.weekday == week[(index + 1) % 7])
-        #expect(GregorianDateTime(secondsSinceEpoch: Int(last.secondsSinceEpoch) + 7 * Time.Conversion.secondsPerDay).weekday == last.weekday)
+        #expect(GregorianDateTime(secondsSinceEpoch: Int(last.secondsSinceEpoch) + 7 * Time.Conversion.Seconds.day).weekday == last.weekday)
     }
 }
 

@@ -30,8 +30,8 @@ extension Calendar.Gregorian.Conversion {
         second: Time.Minute.Second
     ) -> Int128 {
         let days = Calendar.Gregorian.fixedDay(year: year, month: month, day: day) - unixEpochDay
-        return days * Int128(Time.Conversion.secondsPerDay)
-            + Int128(Time.Conversion.seconds(hour: hour, minute: minute, second: second))
+        return days * Int128(Time.Conversion.Seconds.day)
+            + Int128(Int(bitPattern: Time.Conversion.seconds(hour: hour, minute: minute, second: second)))
     }
 
     static func componentsRaw(

@@ -36,10 +36,10 @@ extension DateTime: Swift::Hashable where Date: Swift::Hashable {}
 
 extension DateTime {
     public var totalNanoseconds: Int {
-        Time.totalNanoseconds(
+        Int(bitPattern: Time.nanoseconds(
             millisecond: millisecond,
             microsecond: microsecond,
             nanosecond: nanosecond
-        )
+        ))
     }
 }

@@ -9,11 +9,11 @@ extension Calendar.Gregorian {
 
 extension Calendar.Gregorian.TimeConstants {
 
-    public static let secondsPerMinute = Time.Conversion.secondsPerMinute
+    public static let secondsPerMinute = Time.Conversion.Seconds.minute
 
-    public static let secondsPerHour = Time.Conversion.secondsPerHour
+    public static let secondsPerHour = Time.Conversion.Seconds.hour
 
-    public static let secondsPerDay = Time.Conversion.secondsPerDay
+    public static let secondsPerDay = Time.Conversion.Seconds.day
 
     public static let daysPerCommonYear = 365
 

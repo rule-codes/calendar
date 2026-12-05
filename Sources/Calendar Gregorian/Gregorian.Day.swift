@@ -14,7 +14,7 @@ extension Calendar.Gregorian {
 
 extension Calendar.Gregorian.Day {
     public init(_ days: Int) {
-        self.init(DayNumber.Offset(Difference(days)))
+        self.init(DayNumber.Offset(Difference(exactly: days)))
     }
 
     public static var zero: Self { Self(0) }

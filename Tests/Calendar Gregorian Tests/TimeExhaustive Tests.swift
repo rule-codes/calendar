@@ -177,14 +177,21 @@ extension `TimeExhaustive Tests` {
         }
 
         @Test
+        func `A negative component is refused where an integer is still taken`() {
+            typealias DateTime = Calendar.Gregorian.DateTime
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, hour: -1) }
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, minute: -1) }
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, second: -1) }
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, millisecond: -1) }
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, microsecond: -1) }
+            #expect(throws: DateTime.Error.self) { try DateTime(year: 2024, month: .january, day: 1, nanosecond: -1) }
+        }
+
+        @Test
         func `Hour Validation - Boundary Cases`() throws {
 
             for hour in 0...23 {
-                _ = try Time.Day.Hour(hour)
-            }
-
-            #expect(throws: Time.Day.Hour.Error.self) {
-                try Time.Day.Hour(-1)
+                _ = try Time.Day.Hour(Cardinal(UInt(hour)))
             }
             #expect(throws: Time.Day.Hour.Error.self) {
                 try Time.Day.Hour(24)
@@ -198,11 +205,7 @@ extension `TimeExhaustive Tests` {
         func `Minute Validation - Boundary Cases`() throws {
 
             for minute in 0...59 {
-                _ = try Time.Hour.Minute(minute)
-            }
-
-            #expect(throws: Time.Hour.Minute.Error.self) {
-                try Time.Hour.Minute(-1)
+                _ = try Time.Hour.Minute(Cardinal(UInt(minute)))
             }
             #expect(throws: Time.Hour.Minute.Error.self) {
                 try Time.Hour.Minute(60)
@@ -216,14 +219,10 @@ extension `TimeExhaustive Tests` {
         func `Second Validation - Boundary Cases Without Leap Second`() throws {
 
             for second in 0...59 {
-                _ = try Time.Minute.Second(second)
+                _ = try Time.Minute.Second(Cardinal(UInt(second)))
             }
             #expect(throws: Time.Minute.Second.Error.invalidSecond(60)) {
                 try Time.Minute.Second(60)
-            }
-
-            #expect(throws: Time.Minute.Second.Error.self) {
-                try Time.Minute.Second(-1)
             }
             #expect(throws: Time.Minute.Second.Error.self) {
                 try Time.Minute.Second(61)
@@ -237,27 +236,15 @@ extension `TimeExhaustive Tests` {
         func `Sub-Second Validation - All Precision Levels`() throws {
 
             for value in 0...999 {
-                _ = try Time.Second.Millisecond(value)
-                _ = try Time.Millisecond.Microsecond(value)
-                _ = try Time.Microsecond.Nanosecond(value)
-            }
-
-            #expect(throws: Time.Second.Millisecond.Error.self) {
-                try Time.Second.Millisecond(-1)
+                _ = try Time.Second.Millisecond(Cardinal(UInt(value)))
+                _ = try Time.Millisecond.Microsecond(Cardinal(UInt(value)))
+                _ = try Time.Microsecond.Nanosecond(Cardinal(UInt(value)))
             }
             #expect(throws: Time.Second.Millisecond.Error.self) {
                 try Time.Second.Millisecond(1000)
             }
-
-            #expect(throws: Time.Millisecond.Microsecond.Error.self) {
-                try Time.Millisecond.Microsecond(-1)
-            }
             #expect(throws: Time.Millisecond.Microsecond.Error.self) {
                 try Time.Millisecond.Microsecond(1000)
-            }
-
-            #expect(throws: Time.Microsecond.Nanosecond.Error.self) {
-                try Time.Microsecond.Nanosecond(-1)
             }
             #expect(throws: Time.Microsecond.Nanosecond.Error.self) {
                 try Time.Microsecond.Nanosecond(1000)

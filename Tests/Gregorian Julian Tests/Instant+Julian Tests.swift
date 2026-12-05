@@ -32,10 +32,10 @@ import Calendar
         ) throws {
             let instant = try Time.Instant(julianDay)
             #expect(
-                instant.nanosecondFraction >= 0,
-                "nanosecondFraction=\(instant.nanosecondFraction) for julianDay=\(julianDay.underlying) violates Instant's documented 0..<1_000_000_000 invariant"
+                instant.nanoseconds >= 0,
+                "nanosecondFraction=\(instant.nanoseconds) for julianDay=\(julianDay.underlying) violates Instant's documented 0..<1_000_000_000 invariant"
             )
-            #expect(instant.nanosecondFraction < 1_000_000_000)
+            #expect(instant.nanoseconds < 1_000_000_000)
         }
 
         @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
@@ -48,8 +48,8 @@ import Calendar
             let julianDay = Calendar.Gregorian.Julian.Day.unixEpoch - Calendar.Gregorian.Julian.Offset(10.75)
             let unchecked = try Time.Instant(julianDay)
             let rechecked = try Time.Instant(
-                secondsSinceUnixEpoch: unchecked.secondsSinceUnixEpoch,
-                nanosecondFraction: unchecked.nanosecondFraction
+                secondsSinceUnixEpoch: unchecked.seconds,
+                nanosecondFraction: unchecked.nanoseconds
             )
             #expect(rechecked == unchecked)
         }
@@ -61,11 +61,11 @@ import Calendar
             let julianDay = Calendar.Gregorian.Julian.Day.unixEpoch - Calendar.Gregorian.Julian.Offset(1.0 / 86400.0)
             let instant = try Time.Instant(julianDay)
 
-            #expect(instant.secondsSinceUnixEpoch == -1)
-            #expect(instant.nanosecondFraction >= 0)
+            #expect(instant.seconds == -1)
+            #expect(instant.nanoseconds >= 0)
             #expect(
-                instant.nanosecondFraction < 100_000,
-                "nanosecondFraction=\(instant.nanosecondFraction), expected ~0 (within Double precision at this JD magnitude)"
+                instant.nanoseconds < 100_000,
+                "nanosecondFraction=\(instant.nanoseconds), expected ~0 (within Double precision at this JD magnitude)"
             )
         }
 
@@ -76,10 +76,10 @@ import Calendar
             let julianDay = Calendar.Gregorian.Julian.Day.unixEpoch - Calendar.Gregorian.Julian.Offset(0.5 / 86400.0)
             let instant = try Time.Instant(julianDay)
 
-            #expect(instant.secondsSinceUnixEpoch == -1)
+            #expect(instant.seconds == -1)
             #expect(
-                abs(instant.nanosecondFraction - 500_000_000) < 100_000,
-                "nanosecondFraction=\(instant.nanosecondFraction), expected ~500_000_000"
+                abs(instant.nanoseconds - 500_000_000) < 100_000,
+                "nanosecondFraction=\(instant.nanoseconds), expected ~500_000_000"
             )
         }
 
@@ -90,8 +90,8 @@ import Calendar
             let julianDay = Calendar.Gregorian.Julian.Day(original)
             let restored = try Time.Instant(julianDay)
 
-            #expect(restored.secondsSinceUnixEpoch == original.secondsSinceUnixEpoch)
-            #expect(abs(restored.nanosecondFraction - original.nanosecondFraction) < 100_000)
+            #expect(restored.seconds == original.seconds)
+            #expect(abs(restored.nanoseconds - original.nanoseconds) < 100_000)
         }
     }
 

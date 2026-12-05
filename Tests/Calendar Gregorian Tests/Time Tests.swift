@@ -210,17 +210,17 @@ extension `Time Tests` {
             let ntp = Calendar.Gregorian.Epoch.ntp
             let gps = Calendar.Gregorian.Epoch.gps
 
-            #expect(unix.referenceDate.year.rawValue == 1970)
-            #expect(unix.referenceDate.month == 1)
-            #expect(unix.referenceDate.day == 1)
+            #expect(unix.reference.year.rawValue == 1970)
+            #expect(unix.reference.month == 1)
+            #expect(unix.reference.day == 1)
 
-            #expect(ntp.referenceDate.year.rawValue == 1900)
-            #expect(ntp.referenceDate.month == 1)
-            #expect(ntp.referenceDate.day == 1)
+            #expect(ntp.reference.year.rawValue == 1900)
+            #expect(ntp.reference.month == 1)
+            #expect(ntp.reference.day == 1)
 
-            #expect(gps.referenceDate.year.rawValue == 1980)
-            #expect(gps.referenceDate.month == 1)
-            #expect(gps.referenceDate.day == 6)
+            #expect(gps.reference.year.rawValue == 1980)
+            #expect(gps.reference.month == 1)
+            #expect(gps.reference.day == 6)
 
             #expect(unix == Calendar.Gregorian.Epoch.unix)
             #expect(unix != ntp)

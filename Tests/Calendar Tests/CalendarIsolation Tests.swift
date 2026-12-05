@@ -24,10 +24,7 @@ private func makeCalendar() -> sending Calendar.System<LocalDate> {
         date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
             do throws(Difference.Error) {
                 return LocalDate(
-                    Int64(
-                        try DayNumber(rawValue: context.origin).distance(to: day).underlying
-                            .intValue()
-                    )
+                    Int64(try Int(DayNumber(rawValue: context.origin).distance(to: day).underlying))
                 )
             } catch {
                 throw .unsupported(day)
@@ -94,10 +91,7 @@ extension `CalendarIsolation Tests` {
                 date: { day throws(Calendar.System<LocalDate>.Decode.Error) in
                     do throws(Difference.Error) {
                         return LocalDate(
-                            Int64(
-                                try DayNumber(rawValue: context.origin).distance(to: day).underlying
-                                    .intValue()
-                            )
+                            Int64(try Int(DayNumber(rawValue: context.origin).distance(to: day).underlying))
                         )
                     } catch {
                         throw .unsupported(day)

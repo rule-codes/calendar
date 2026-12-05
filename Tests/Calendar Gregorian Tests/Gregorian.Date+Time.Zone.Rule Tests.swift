@@ -5,15 +5,15 @@ import Testing
 import Time
 
 private func midnight(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws -> Int64 {
-    try Calendar.Gregorian.DateTime(year: year, month: month, day: day).instant().secondsSinceUnixEpoch
+    try Calendar.Gregorian.DateTime(year: year, month: month, day: day).instant().seconds
 }
 
 private func rule(at transition: Int64, from before: Int, to after: Int) -> Time.Zone.Rule {
-    Time.Zone.Rule { instant in .seconds(instant.secondsSinceUnixEpoch < transition ? before : after) }
+    Time.Zone.Rule { instant in .seconds(instant.seconds < transition ? before : after) }
 }
 
 private func hours(_ range: Range<Time.Instant>) -> Int64 {
-    (range.upperBound.secondsSinceUnixEpoch - range.lowerBound.secondsSinceUnixEpoch) / 3_600
+    (range.upperBound.seconds - range.lowerBound.seconds) / 3_600
 }
 
 enum `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {}
@@ -27,8 +27,8 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let day = try Calendar.Gregorian.Date(year: 2026, month: .september, day: 29)
             let utc = Time.Zone.Rule { _ in .utc }
             let east = Time.Zone.Rule { _ in .seconds(7_200) }
-            #expect(try day.start(in: utc).secondsSinceUnixEpoch == midnight(2026, .september, 29))
-            #expect(try day.start(in: east).secondsSinceUnixEpoch == midnight(2026, .september, 29) - 7_200)
+            #expect(try day.start(in: utc).seconds == midnight(2026, .september, 29))
+            #expect(try day.start(in: east).seconds == midnight(2026, .september, 29) - 7_200)
             #expect(try hours(day.instants(in: east)) == 24)
         }
 
@@ -37,7 +37,7 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let europe = rule(at: try midnight(2026, .march, 29) + 3_600, from: 3_600, to: 7_200)
             let day = try Calendar.Gregorian.Date(year: 2026, month: .march, day: 29)
             #expect(try hours(day.instants(in: europe)) == 23)
-            #expect(try day.start(in: europe).secondsSinceUnixEpoch == midnight(2026, .march, 29) - 3_600)
+            #expect(try day.start(in: europe).seconds == midnight(2026, .march, 29) - 3_600)
         }
 
         @Test
@@ -52,7 +52,7 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let transition = try midnight(2018, .november, 4) + 10_800
             let brazil = rule(at: transition, from: -10_800, to: -7_200)
             let day = try Calendar.Gregorian.Date(year: 2018, month: .november, day: 4)
-            #expect(try day.start(in: brazil).secondsSinceUnixEpoch == transition)
+            #expect(try day.start(in: brazil).seconds == transition)
             #expect(try hours(day.instants(in: brazil)) == 23)
         }
 
@@ -63,8 +63,8 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let skipped = try Calendar.Gregorian.Date(year: 2011, month: .december, day: 30)
             let before = try Calendar.Gregorian.Date(year: 2011, month: .december, day: 29)
             #expect(try skipped.instants(in: samoa).isEmpty)
-            #expect(try skipped.start(in: samoa).secondsSinceUnixEpoch == transition)
-            #expect(try before.instants(in: samoa).upperBound.secondsSinceUnixEpoch == transition)
+            #expect(try skipped.start(in: samoa).seconds == transition)
+            #expect(try before.instants(in: samoa).upperBound.seconds == transition)
         }
 
         @Test
@@ -84,7 +84,7 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let transition = try midnight(2026, .march, 29) + 3_600
             let europe = rule(at: transition, from: 3_600, to: 7_200)
             let local = try Calendar.Gregorian.DateTime(year: 2026, month: .july, day: 1, hour: 12)
-            #expect(try local.instant(in: europe).secondsSinceUnixEpoch == midnight(2026, .july, 1) + 36_000)
+            #expect(try local.instant(in: europe).seconds == midnight(2026, .july, 1) + 36_000)
         }
 
         @Test
@@ -92,7 +92,7 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let transition = try midnight(2026, .october, 25) + 3_600
             let europe = rule(at: transition, from: 7_200, to: 3_600)
             let local = try Calendar.Gregorian.DateTime(year: 2026, month: .october, day: 25, hour: 2, minute: 30)
-            #expect(try local.instant(in: europe).secondsSinceUnixEpoch == transition - 1_800)
+            #expect(try local.instant(in: europe).seconds == transition - 1_800)
         }
 
         @Test
@@ -100,7 +100,7 @@ extension `Calendar.Gregorian.Date+Time.Zone.Rule Tests` {
             let transition = try midnight(2026, .march, 29) + 3_600
             let europe = rule(at: transition, from: 3_600, to: 7_200)
             let local = try Calendar.Gregorian.DateTime(year: 2026, month: .march, day: 29, hour: 2, minute: 30)
-            #expect(try local.instant(in: europe).secondsSinceUnixEpoch == transition + 1_800)
+            #expect(try local.instant(in: europe).seconds == transition + 1_800)
         }
 
         @Test

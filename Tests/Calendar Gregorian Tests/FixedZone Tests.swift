@@ -9,7 +9,7 @@ import Testing
 import Time
 
 private func fixedZone(_ seconds: Int) -> Time.Zone {
-    Time.Zone(offset: .init(seconds))
+    Time.Zone(offset: .init(exactly: seconds))
 }
 
 @Suite struct FixedZoneTests {

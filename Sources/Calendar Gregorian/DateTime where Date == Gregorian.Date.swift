@@ -23,12 +23,12 @@ extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
                 month: Calendar.Gregorian.Month(unchecked: month),
                 day: Calendar.Gregorian.Month.Day(unchecked: day)
             ),
-            hour: Time.Day.Hour(unchecked: hour),
-            minute: Time.Hour.Minute(unchecked: minute),
-            second: Time.Minute.Second(unchecked: second),
-            millisecond: Time.Second.Millisecond(unchecked: millisecond),
-            microsecond: Time.Millisecond.Microsecond(unchecked: microsecond),
-            nanosecond: Time.Microsecond.Nanosecond(unchecked: nanosecond)
+            hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour))),
+            minute: Time.Hour.Minute(unchecked: Cardinal(UInt(minute))),
+            second: Time.Minute.Second(unchecked: Cardinal(UInt(second))),
+            millisecond: Time.Second.Millisecond(unchecked: Cardinal(UInt(millisecond))),
+            microsecond: Time.Millisecond.Microsecond(unchecked: Cardinal(UInt(microsecond))),
+            nanosecond: Time.Microsecond.Nanosecond(unchecked: Cardinal(UInt(nanosecond)))
         )
     }
 }
@@ -87,43 +87,49 @@ extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
         }
 
         let h: Time.Day.Hour
+        guard let hourCount = UInt(exactly: hour) else { throw Error.hourOutOfRange(hour) }
         do throws(Time.Day.Hour.Error) {
-            h = try Time.Day.Hour(hour)
+            h = try Time.Day.Hour(Cardinal(hourCount))
         } catch {
             throw Error.hourOutOfRange(hour)
         }
 
         let min: Time.Hour.Minute
+        guard let minuteCount = UInt(exactly: minute) else { throw Error.minuteOutOfRange(minute) }
         do throws(Time.Hour.Minute.Error) {
-            min = try Time.Hour.Minute(minute)
+            min = try Time.Hour.Minute(Cardinal(minuteCount))
         } catch {
             throw Error.minuteOutOfRange(minute)
         }
 
         let s: Time.Minute.Second
+        guard let secondCount = UInt(exactly: second) else { throw Error.secondOutOfRange(second) }
         do throws(Time.Minute.Second.Error) {
-            s = try Time.Minute.Second(second)
+            s = try Time.Minute.Second(Cardinal(secondCount))
         } catch {
             throw Error.secondOutOfRange(second)
         }
 
         let ms: Time.Second.Millisecond
+        guard let millisecondCount = UInt(exactly: millisecond) else { throw Error.millisecondOutOfRange(millisecond) }
         do throws(Time.Second.Millisecond.Error) {
-            ms = try Time.Second.Millisecond(millisecond)
+            ms = try Time.Second.Millisecond(Cardinal(millisecondCount))
         } catch {
             throw Error.millisecondOutOfRange(millisecond)
         }
 
         let us: Time.Millisecond.Microsecond
+        guard let microsecondCount = UInt(exactly: microsecond) else { throw Error.microsecondOutOfRange(microsecond) }
         do throws(Time.Millisecond.Microsecond.Error) {
-            us = try Time.Millisecond.Microsecond(microsecond)
+            us = try Time.Millisecond.Microsecond(Cardinal(microsecondCount))
         } catch {
             throw Error.microsecondOutOfRange(microsecond)
         }
 
         let ns: Time.Microsecond.Nanosecond
+        guard let nanosecondCount = UInt(exactly: nanosecond) else { throw Error.nanosecondOutOfRange(nanosecond) }
         do throws(Time.Microsecond.Nanosecond.Error) {
-            ns = try Time.Microsecond.Nanosecond(nanosecond)
+            ns = try Time.Microsecond.Nanosecond(Cardinal(nanosecondCount))
         } catch {
             throw Error.nanosecondOutOfRange(nanosecond)
         }
@@ -226,7 +232,7 @@ extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
         microsecond: Time.Millisecond.Microsecond,
         nanosecond: Time.Microsecond.Nanosecond
     ) -> Int {
-        Time.totalNanoseconds(millisecond: millisecond, microsecond: microsecond, nanosecond: nanosecond)
+        Int(bitPattern: Time.nanoseconds(millisecond: millisecond, microsecond: microsecond, nanosecond: nanosecond))
     }
 
     public var weekday: Calendar.Gregorian.Weekday {
@@ -257,8 +263,8 @@ extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
 
         self = .init(
             _unchecked: (),
-            secondsSinceEpoch: Int(instant.secondsSinceUnixEpoch),
-            nanoseconds: Int(instant.nanosecondFraction)
+            secondsSinceEpoch: Int(instant.seconds),
+            nanoseconds: Int(instant.nanoseconds)
         )
     }
 }

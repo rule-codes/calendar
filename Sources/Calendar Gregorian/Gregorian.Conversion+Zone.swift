@@ -38,11 +38,11 @@ extension Calendar.Gregorian.Conversion {
             throw .overflow
         }
 
-        guard let seconds = Int(exactly: local.secondsSinceUnixEpoch) else { throw .overflow }
+        guard let seconds = Int(exactly: local.seconds) else { throw .overflow }
         return Calendar.Gregorian.DateTime(
             _unchecked: (),
             secondsSinceEpoch: seconds,
-            nanoseconds: Int(instant.nanosecondFraction)
+            nanoseconds: Int(instant.nanoseconds)
         )
     }
 
