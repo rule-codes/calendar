@@ -67,7 +67,7 @@
                 let year = Calendar.Gregorian.Year(2024)
                 let expected = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                (1...12).forEach { month in
+                for month in 1...12 {
                     let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
                     #expect(
                         days == expected[month - 1],
@@ -81,7 +81,7 @@
                 let year = Calendar.Gregorian.Year(2023)
                 let expected = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                (1...12).forEach { month in
+                for month in 1...12 {
                     let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
                     #expect(
                         days == expected[month - 1],
@@ -110,7 +110,7 @@
             @Test
             func `Month Validation - Boundary Cases`() throws {
 
-                try (1...12).forEach { month in
+                for month in 1...12 {
                     _ = try Calendar.Gregorian.Month(month)
                 }
 
@@ -133,7 +133,7 @@
                 let year = Calendar.Gregorian.Year(2024)
 
                 let jan = try Calendar.Gregorian.Month(1)
-                try (1...31).forEach { day in
+                for day in 1...31 {
                     _ = try Calendar.Gregorian.Month.Day(day, in: jan, year: year)
                 }
                 #expect(throws: Calendar.Gregorian.Month.Day.Error.self) {
@@ -141,7 +141,7 @@
                 }
 
                 let feb = try Calendar.Gregorian.Month(2)
-                try (1...29).forEach { day in
+                for day in 1...29 {
                     _ = try Calendar.Gregorian.Month.Day(day, in: feb, year: year)
                 }
                 #expect(throws: Calendar.Gregorian.Month.Day.Error.self) {
@@ -149,7 +149,7 @@
                 }
 
                 let nonLeapYear = Calendar.Gregorian.Year(2023)
-                try (1...28).forEach { day in
+                for day in 1...28 {
                     _ = try Calendar.Gregorian.Month.Day(day, in: feb, year: nonLeapYear)
                 }
                 #expect(throws: Calendar.Gregorian.Month.Day.Error.self) {
@@ -157,7 +157,7 @@
                 }
 
                 let apr = try Calendar.Gregorian.Month(4)
-                try (1...30).forEach { day in
+                for day in 1...30 {
                     _ = try Calendar.Gregorian.Month.Day(day, in: apr, year: year)
                 }
                 #expect(throws: Calendar.Gregorian.Month.Day.Error.self) {
@@ -165,7 +165,7 @@
                 }
 
                 let dec = try Calendar.Gregorian.Month(12)
-                try (1...31).forEach { day in
+                for day in 1...31 {
                     _ = try Calendar.Gregorian.Month.Day(day, in: dec, year: year)
                 }
                 #expect(throws: Calendar.Gregorian.Month.Day.Error.self) {
@@ -187,7 +187,7 @@
             @Test
             func `Hour Validation - Boundary Cases`() throws {
 
-                try (0...23).forEach { hour in
+                for hour in 0...23 {
                     _ = try Time.Day.Hour(Cardinal(UInt(hour)))
                 }
 
@@ -202,7 +202,7 @@
             @Test
             func `Minute Validation - Boundary Cases`() throws {
 
-                try (0...59).forEach { minute in
+                for minute in 0...59 {
                     _ = try Time.Hour.Minute(Cardinal(UInt(minute)))
                 }
 
@@ -217,7 +217,7 @@
             @Test
             func `Second Validation - Boundary Cases Without Leap Second`() throws {
 
-                try (0...59).forEach { second in
+                for second in 0...59 {
                     _ = try Time.Minute.Second(Cardinal(UInt(second)))
                 }
                 #expect(throws: Time.Minute.Second.Error.invalidSecond(60)) {
@@ -234,7 +234,7 @@
             @Test
             func `Sub-Second Validation - All Precision Levels`() throws {
 
-                try (0...999).forEach { value in
+                for value in 0...999 {
                     _ = try Time.Second.Millisecond(Cardinal(UInt(value)))
                     _ = try Time.Millisecond.Microsecond(Cardinal(UInt(value)))
                     _ = try Time.Microsecond.Nanosecond(Cardinal(UInt(value)))

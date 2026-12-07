@@ -26,7 +26,7 @@
                         ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
                         : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-                    (1...12).forEach { month in
+                    for month in 1...12 {
 
                         let maxDay = daysInMonths[month - 1]
                         let testDays = [1, maxDay / 2, maxDay]

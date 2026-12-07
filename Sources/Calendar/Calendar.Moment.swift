@@ -39,10 +39,12 @@ extension Calendar.Moment: Swift::Hashable where Date: Swift::Hashable {}
 
 extension Calendar.Moment {
     public var totalNanoseconds: Int {
-        Int(bitPattern: Time.nanoseconds(
-            millisecond: millisecond,
-            microsecond: microsecond,
-            nanosecond: nanosecond
-        ))
+        Int(
+            bitPattern: Time.nanoseconds(
+                millisecond: millisecond,
+                microsecond: microsecond,
+                nanosecond: nanosecond
+            )
+        )
     }
 }

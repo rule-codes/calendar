@@ -65,7 +65,7 @@
 
             @Test(arguments: Calendar.Gregorian.Week.Day.allCases)
             func `next weekday lands within a week on that weekday`(_ weekday: Calendar.Gregorian.Week.Day) throws {
-                try (1...7).forEach { day in
+                for day in 1...7 {
                     let start = try date(2026, .september, day)
                     let next = try start.next(weekday)
                     let distance = try next - start
