@@ -1,6 +1,6 @@
 # calendar
 
-Use the `Calendar` module when you have your own date representation and need to add days to it, count the days between two dates, or convert a date into another calendar's representation: describe the representation once as a `Calendar<Date>`, a pair of encode and decode directions between `Date` and the shared day coordinate `Calendar.Day`, and every calendar built that way can be converted to every other. `Calendar.Moment<Date>` pairs such a date with a time of day. For an instant on the Unix-epoch timeline, a duration or a UTC offset, use swift-time instead; for a monotonic clock, use swift-clock.
+Use the `Calendar` module when you have your own date representation and need to add days to it, count the days between two dates, or convert a date into another calendar's representation: describe the representation once as a `Calendar<Date>`, a pair of encode and decode directions between `Date` and the shared day coordinate `Calendar.Day`, and every calendar built that way can be converted to every other. `Calendar.Moment<Date>` pairs such a date with a time of day. For an instant on the Unix-epoch timeline, a duration or a UTC offset, use time instead; for a monotonic clock, use clock.
 
 ## Laws
 
