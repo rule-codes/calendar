@@ -101,7 +101,6 @@
                     #expect(restored.day.rawValue == original.day.rawValue)
                     #expect(restored.hour.value == original.hour.value)
                     #expect(restored.minute.value == original.minute.value)
-                    // Tagged Double Julian days retain submillisecond, not exact second-boundary, precision.
                     let restoredSeconds = Double(restored.second.value) + Double(restored.totalNanoseconds) / 1_000_000_000
                     let originalSeconds = Double(original.second.value) + Double(original.totalNanoseconds) / 1_000_000_000
                     #expect(abs(restoredSeconds - originalSeconds) < 0.0001)

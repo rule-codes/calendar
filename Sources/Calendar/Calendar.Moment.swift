@@ -1,7 +1,6 @@
 public import Time
 
 extension Calendar {
-    /// A date of a calendar system with a time of day.
     public struct Moment<Date> {
         public let date: Date
         public let hour: Time.Day.Hour

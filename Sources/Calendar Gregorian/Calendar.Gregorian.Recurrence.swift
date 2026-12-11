@@ -7,7 +7,6 @@
             public var frequency: Frequency
             public var interval: Int = 1
 
-            /// A recurrence every `interval` periods of `frequency`.
             public init(frequency: Frequency, interval: Cardinal = 1) {
                 self.frequency = frequency
                 self.interval = Int(clamping: interval)

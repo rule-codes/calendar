@@ -24,7 +24,6 @@
 
         internal static let daysInLeapYearMonths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
-        /// The number of days of each month of `year`, January first.
         public static func days(in year: Calendar.Gregorian.Year) -> [Int] {
             isLeapYear(year) ? daysInLeapYearMonths : daysInCommonYearMonths
         }

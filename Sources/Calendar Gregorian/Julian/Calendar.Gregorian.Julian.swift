@@ -5,9 +5,6 @@
         public import Time
 
         extension Calendar.Gregorian {
-            /// Julian days begin at noon UTC. Unix midnight is JD 2440587.5;
-            /// day number 1 (Calendar.Gregorian 0001-01-01 midnight) is JD 1721425.5.
-            /// Tagged Double storage preserves day/offset identity, not nanosecond precision.
             public enum Julian {}
         }
 
@@ -27,7 +24,6 @@
             public static var zero: Self { .init(_unchecked: 0) }
             public var modified: Double { underlying - 2_400_000.5 }
 
-            /// The Julian day of `instant`.
             public static func from(_ instant: Time.Instant) -> Self {
                 .init(
                     _unchecked: 2_440_587.5 + Double(instant.seconds) / 86400
@@ -40,7 +36,6 @@
                 self = .from(instant)
             }
 
-            /// The Julian day of `dateTime`, which must be a valid Gregorian moment.
             public static func from(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) -> Self {
                 do {
                     _ = try Calendar.Gregorian.Moment(

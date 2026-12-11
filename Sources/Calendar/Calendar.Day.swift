@@ -6,8 +6,6 @@ internal import Polarity
 public import Tagged
 
 extension Calendar {
-    /// A day on the count that every calendar system maps its dates to: day 1 is 0001-01-01 of the proleptic
-    /// Gregorian calendar.
     public struct Day {
         private let position: Coordinate<1, Int64>
 

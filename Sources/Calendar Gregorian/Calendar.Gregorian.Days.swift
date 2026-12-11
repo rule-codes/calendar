@@ -3,7 +3,6 @@
     internal import Time
 
     extension Calendar.Gregorian {
-        /// The number of days in the spans the Gregorian calendar repeats over.
         public enum Days {}
 
         @available(*, deprecated, renamed: "Calendar.Gregorian.Days")
@@ -12,19 +11,14 @@
 
     extension Calendar.Gregorian.Days {
 
-        /// The days of a common year.
         public static let common = 365
 
-        /// The days of a leap year.
         public static let leap = 366
 
-        /// The days of four years, one of them a leap year.
         public static let quadrennium = 1461
 
-        /// The days of a hundred years that do not hold a year divisible by 400.
         public static let century = 36524
 
-        /// The days of the 400-year cycle after which the calendar repeats.
         public static let cycle = 146_097
     }
 

@@ -14,7 +14,6 @@
     extension Calendar.Gregorian.Conversion {
         static let unixEpochDay: Int128 = 719_163
 
-        /// The seconds from 1970-01-01 00:00:00 to `components`, without its fraction of a second.
         public static func seconds(from components: Calendar.Gregorian.Moment) -> Int128 {
             seconds(
                 year: components.year,

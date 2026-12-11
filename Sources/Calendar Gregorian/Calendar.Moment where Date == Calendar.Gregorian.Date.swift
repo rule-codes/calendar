@@ -146,16 +146,12 @@
 
     extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
-        /// The moment `secondsSinceEpoch` seconds after 1970-01-01 00:00:00; a value outside `Int` stops the
-        /// program.
         public init(
             secondsSinceEpoch: some BinaryInteger
         ) {
             self.init(_unchecked: (), secondsSinceEpoch: Int(secondsSinceEpoch), nanoseconds: 0)
         }
 
-        /// The moment `secondsSinceEpoch` seconds and `nanoseconds` after 1970-01-01 00:00:00; a number of
-        /// seconds outside `Int` stops the program.
         public init(
             secondsSinceEpoch: some BinaryInteger,
             nanoseconds: some BinaryInteger
@@ -216,7 +212,6 @@
             Calendar.Gregorian.Week.Day(year: year, month: month, day: day)
         }
 
-        /// The seconds from 1970-01-01 00:00:00 to this moment, without its fraction of a second.
         public var seconds: Int128 {
             Self.seconds(from: self)
         }
@@ -224,7 +219,6 @@
         @available(*, deprecated, renamed: "seconds")
         public var secondsSinceEpoch: Int128 { seconds }
 
-        /// The seconds from 1970-01-01 00:00:00 to `time`, without its fraction of a second.
         public static func seconds(from time: Self) -> Int128 {
             Calendar.Gregorian.Conversion.seconds(from: time)
         }

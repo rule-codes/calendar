@@ -44,12 +44,10 @@
 
     extension Calendar.Gregorian.Month {
 
-        /// The number of days of this month in `year`.
         public func days(in year: Calendar.Gregorian.Year) -> Cardinal {
             Self.days(in: year, month: self)
         }
 
-        /// The number of days of `month` in `year`.
         public static func days(in year: Calendar.Gregorian.Year, month: Calendar.Gregorian.Month) -> Cardinal {
             Cardinal(UInt(Calendar.Gregorian.count(of: month, in: year)))
         }
