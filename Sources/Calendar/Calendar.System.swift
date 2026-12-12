@@ -1,29 +1,31 @@
 internal import Difference
-internal import Either
 public import Optic
 
 extension Calendar {
     public struct System<Date> {
-        public let correspondence:
-            Optic<Date, Date, Calendar.Day, Calendar.Day>
-                .Isomorphism.Partial<Calendar.System<Date>.Encode.Error, Calendar.System<Date>.Decode.Error>
+        public let encode: Encode
+        public let decode: Decode
 
         public init(
             encode: Calendar.System<Date>.Encode,
             decode: Calendar.System<Date>.Decode
         ) {
-            self.correspondence = .init(
-                forward: { date throws(Calendar.System<Date>.Encode.Error) in try encode(date) },
-                backward: { day throws(Calendar.System<Date>.Decode.Error) in try decode(day) }
-            )
+            self.encode = encode
+            self.decode = decode
         }
     }
 }
 
 extension Calendar.System {
-    public var encode: Encode { .init(correspondence.forward) }
-
-    public var decode: Decode { .init(correspondence.backward) }
+    public var correspondence:
+        Optic<Date, Date, Calendar.Day, Calendar.Day>
+            .Isomorphism.Partial<Calendar.System<Date>.Encode.Error, Calendar.System<Date>.Decode.Error>
+    {
+        .init(
+            forward: { [encode] date throws(Calendar.System<Date>.Encode.Error) in try encode(date) },
+            backward: { [decode] day throws(Calendar.System<Date>.Decode.Error) in try decode(day) }
+        )
+    }
 
     public init(
         day: @escaping (Date) throws(Calendar.System<Date>.Encode.Error) -> Calendar.Day,
@@ -41,7 +43,7 @@ extension Calendar.System {
     }
 
     public func day(of date: Date) throws(Calendar.System<Date>.Encode.Error) -> Calendar.Day {
-        try correspondence.forward(date)
+        try encode(date)
     }
 
     @available(*, deprecated, renamed: "day(of:)")
@@ -50,7 +52,7 @@ extension Calendar.System {
     }
 
     public func date(on day: Calendar.Day) throws(Calendar.System<Date>.Decode.Error) -> Date {
-        try correspondence.backward(day)
+        try decode(day)
     }
 }
 
@@ -101,13 +103,17 @@ extension Calendar.System {
         _ date: Date,
         to calendar: Calendar.System<OtherDate>
     ) throws(Calendar.System<Date>.Error) -> OtherDate {
-        let conversion = correspondence.appending(calendar.correspondence.reversed)
-        do throws(Either<Calendar.System<Date>.Encode.Error, Calendar.System<OtherDate>.Decode.Error>) {
-            return try conversion.forward(date)
+        let day: Calendar.Day
+        do throws(Calendar.System<Date>.Encode.Error) {
+            day = try self.day(of: date)
+        } catch {
+            throw .encode(error)
+        }
+        do throws(Calendar.System<OtherDate>.Decode.Error) {
+            return try calendar.date(on: day)
         } catch {
             switch error {
-            case .left(let error): throw .encode(error)
-            case .right(.unsupported(let day)): throw .decode(.unsupported(day))
+            case .unsupported(let day): throw .decode(.unsupported(day))
             }
         }
     }
