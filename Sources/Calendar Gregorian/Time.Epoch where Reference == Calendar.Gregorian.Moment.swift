@@ -87,11 +87,5 @@
                 )
             )
         }
-
-        @available(*, deprecated, renamed: "windows")
-        public static var windowsFileTime: Self { windows }
-
-        @available(*, deprecated, renamed: "Calendar.Gregorian.Conversion")
-        public typealias Conversion = Calendar.Gregorian.Conversion
     }
 #endif

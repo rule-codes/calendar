@@ -66,8 +66,8 @@ extension `CalendarAlgebra Tests` {
         {
             let source = weekCalendar()
             let target = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             let date = WeekDate(week: 42, weekday: 3)
             let converted = try source.convert(date, to: target)
@@ -106,8 +106,8 @@ extension `CalendarAlgebra Tests` {
                 }
             )
             let identity = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             let missing = Calendar.Day(rawValue: 1)
             #expect(throws: Calendar.System<String>.Decode.Error.unsupported(missing)) {
@@ -155,8 +155,8 @@ extension `CalendarAlgebra Tests` {
 
         @Test func `full coordinate range has a representable displacement`() throws {
             let calendar = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             let start = Calendar.Day(rawValue: .min)
             let end = Calendar.Day(rawValue: .max)

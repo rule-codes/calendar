@@ -28,16 +28,6 @@
             isLeapYear(year) ? daysInLeapYearMonths : daysInCommonYearMonths
         }
 
-        @available(*, deprecated, message: "rewrite: days(in: $0)[Int($1) - 1]")
-        public static func daysInMonth(_ year: Calendar.Gregorian.Year, _ month: Calendar.Gregorian.Month) -> Int {
-            days(in: year)[Int(month) - 1]
-        }
-
-        @available(*, deprecated, message: "rewrite: days(in: Calendar.Gregorian.Year($0))")
-        public static func daysInMonths(year: Int) -> [Int] {
-            days(in: Calendar.Gregorian.Year(year))
-        }
-
         internal static func count(of month: Calendar.Gregorian.Month, in year: Calendar.Gregorian.Year) -> Int {
             days(in: year)[Int(month) - 1]
         }
@@ -46,9 +36,6 @@
     extension Calendar.Gregorian {
         public typealias Moment = Calendar.Moment<Calendar.Gregorian.Date>
         public typealias Epoch = Time.Epoch<Moment>
-
-        @available(*, deprecated, renamed: "Calendar.Gregorian.Moment")
-        public typealias DateTime = Calendar.Moment<Calendar.Gregorian.Date>
 
         public static func calendar() -> sending Calendar::Calendar.System<Date> {
             Calendar::Calendar.System(day: day, date: date)
@@ -61,11 +48,6 @@
             let day = fixedDay(year: date.year, month: date.month, day: date.day)
             guard let rawValue = Int64(exactly: day) else { throw .unsupported }
             return Calendar.Day(rawValue: rawValue)
-        }
-
-        @available(*, deprecated, renamed: "day(of:)")
-        public static func dayNumber(of date: Date) throws(Calendar::Calendar.System<Calendar.Gregorian.Date>.Encode.Error) -> Calendar.Day {
-            try day(of: date)
         }
 
         public static func date(on day: Calendar.Day) throws(Calendar::Calendar.System<Calendar.Gregorian.Date>.Decode.Error) -> Date {

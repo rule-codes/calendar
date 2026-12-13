@@ -34,21 +34,8 @@ extension Calendar.System {
         self.init(encode: .init(day), decode: .init(date))
     }
 
-    @available(*, deprecated, renamed: "init(day:date:)")
-    public init(
-        dayNumber: @escaping (Date) throws(Calendar.System<Date>.Encode.Error) -> Calendar.Day,
-        date: @escaping (Calendar.Day) throws(Calendar.System<Date>.Decode.Error) -> Date
-    ) {
-        self.init(day: dayNumber, date: date)
-    }
-
     public func day(of date: Date) throws(Calendar.System<Date>.Encode.Error) -> Calendar.Day {
         try encode(date)
-    }
-
-    @available(*, deprecated, renamed: "day(of:)")
-    public func dayNumber(of date: Date) throws(Calendar.System<Date>.Encode.Error) -> Calendar.Day {
-        try day(of: date)
     }
 
     public func date(on day: Calendar.Day) throws(Calendar.System<Date>.Decode.Error) -> Date {

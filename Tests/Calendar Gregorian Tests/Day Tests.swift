@@ -54,8 +54,8 @@
             #expect(try calendar.adding(days: 2, to: february) == march)
             #expect(try calendar.distance(from: february, to: march).underlying == Difference(2))
             let identity = Calendar.System<Calendar.Day>(
-                day: { current throws(Calendar.System<DayNumber>.Encode.Error) in current },
-                date: { current throws(Calendar.System<DayNumber>.Decode.Error) in current }
+                day: { current throws(Calendar.System<Calendar.Day>.Encode.Error) in current },
+                date: { current throws(Calendar.System<Calendar.Day>.Decode.Error) in current }
             )
             #expect(try identity.convert(calendar.convert(march, to: identity), to: calendar) == march)
         }

@@ -25,11 +25,6 @@
             )
         }
 
-        @available(*, deprecated, renamed: "seconds(from:)")
-        public static func secondsSinceEpoch(from components: Calendar.Gregorian.Moment) -> Int128 {
-            seconds(from: components)
-        }
-
         static func seconds(
             year: Calendar.Gregorian.Year,
             month: Calendar.Gregorian.Month,
@@ -107,14 +102,6 @@
                 secondsSinceEpoch: seconds,
                 nanoseconds: Int(instant.nanoseconds)
             )
-        }
-
-        @available(*, deprecated, renamed: "moment(from:in:)")
-        public static func dateTime(
-            from instant: Time.Instant,
-            in zone: Time.Zone = .utc
-        ) throws(Error) -> Calendar.Gregorian.Moment {
-            try moment(from: instant, in: zone)
         }
 
         public static func instant(

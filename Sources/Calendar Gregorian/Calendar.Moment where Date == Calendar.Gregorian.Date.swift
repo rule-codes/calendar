@@ -191,15 +191,6 @@
 
     extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
-        @available(*, deprecated, renamed: "Time.nanoseconds(millisecond:microsecond:nanosecond:)")
-        public static func totalNanoseconds(
-            millisecond: Time.Second.Millisecond,
-            microsecond: Time.Millisecond.Microsecond,
-            nanosecond: Time.Microsecond.Nanosecond
-        ) -> Int {
-            Int(bitPattern: Time.nanoseconds(millisecond: millisecond, microsecond: microsecond, nanosecond: nanosecond))
-        }
-
         public var weekday: Calendar.Gregorian.Week.Day {
             Self.weekday(year: year, month: month, day: day)
         }
@@ -216,16 +207,8 @@
             Self.seconds(from: self)
         }
 
-        @available(*, deprecated, renamed: "seconds")
-        public var secondsSinceEpoch: Int128 { seconds }
-
         public static func seconds(from time: Self) -> Int128 {
             Calendar.Gregorian.Conversion.seconds(from: time)
-        }
-
-        @available(*, deprecated, renamed: "seconds(from:)")
-        public static func secondsSinceEpoch(from time: Self) -> Int128 {
-            seconds(from: time)
         }
     }
 

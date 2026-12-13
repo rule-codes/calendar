@@ -10,8 +10,8 @@ extension `Calendar error Tests` {
             rawValue: Int64
         ) {
             let source = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             let target = Calendar.System<String>(
                 day: { _ throws(Calendar.System<String>.Encode.Error) in throw .unsupported },
@@ -30,8 +30,8 @@ extension `Calendar error Tests` {
                 date: { day throws(Calendar.System<String>.Decode.Error) in throw .unsupported(day) }
             )
             let target = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             #expect(throws: Calendar.System<String>.Error.encode(.unsupported)) {
                 try source.convert("unsupported", to: target)

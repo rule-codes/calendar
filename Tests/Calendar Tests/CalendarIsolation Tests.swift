@@ -15,7 +15,7 @@ private func makeCalendar() -> sending Calendar.System<LocalDate> {
     let context = LocalContext()
     return Calendar.System(
         day: { date throws(Calendar.System<LocalDate>.Encode.Error) in
-            do throws(DayNumber.Error) {
+            do throws(Calendar.Day.Error) {
                 return try Calendar.Day(rawValue: date.value).adding(context.origin)
             } catch {
                 throw .unsupported
@@ -85,7 +85,7 @@ extension `CalendarIsolation Tests` {
             let context = LocalContext()
             let calendar = Calendar.System<LocalDate>(
                 day: { date throws(Calendar.System<LocalDate>.Encode.Error) in
-                    do throws(DayNumber.Error) {
+                    do throws(Calendar.Day.Error) {
                         return try Calendar.Day(rawValue: date.value).adding(context.origin)
                     } catch {
                         throw .unsupported

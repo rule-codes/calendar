@@ -11,11 +11,6 @@
         extension Calendar.Gregorian.Julian {
             public typealias Day = Tagged<Domain.Day, Double>
             public typealias Offset = Tagged<Domain.Offset, Double>
-
-            @available(*, deprecated, renamed: "Calendar.Gregorian.Julian.Domain.Day")
-            public typealias DayDomain = Domain.Day
-            @available(*, deprecated, renamed: "Calendar.Gregorian.Julian.Domain.Offset")
-            public typealias OffsetDomain = Domain.Offset
         }
 
         extension Tagged where Tag == Calendar.Gregorian.Julian.Domain.Day, Underlying == Double {
@@ -29,11 +24,6 @@
                     _unchecked: 2_440_587.5 + Double(instant.seconds) / 86400
                         + Double(instant.nanoseconds) / 86_400_000_000_000
                 )
-            }
-
-            @available(*, deprecated, message: "rewrite: .from($0)")
-            public init(_ instant: Time.Instant) {
-                self = .from(instant)
             }
 
             public static func from(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) -> Self {
@@ -57,11 +47,6 @@
                     _unchecked: Double(Int64(day)) + 1_721_424.5
                         + seconds / 86400 + Double(dateTime.totalNanoseconds) / 86_400_000_000_000
                 )
-            }
-
-            @available(*, deprecated, message: "rewrite: .from($0)")
-            public init(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) {
-                self = try .from(dateTime)
             }
         }
 

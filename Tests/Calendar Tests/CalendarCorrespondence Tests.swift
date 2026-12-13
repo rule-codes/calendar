@@ -41,8 +41,8 @@ extension `CalendarCorrespondence Tests` {
                 date: { day throws(Calendar.System<Int64>.Decode.Error) in day.rawValue }
             )
             let target = Calendar.System<Calendar.Day>(
-                day: { day throws(Calendar.System<DayNumber>.Encode.Error) in day },
-                date: { day throws(Calendar.System<DayNumber>.Decode.Error) in day }
+                day: { day throws(Calendar.System<Calendar.Day>.Encode.Error) in day },
+                date: { day throws(Calendar.System<Calendar.Day>.Decode.Error) in day }
             )
             let conversion = source.correspondence.appending(target.correspondence.reversed)
             let result = try conversion.forward(rawValue)

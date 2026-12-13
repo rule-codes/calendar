@@ -4,6 +4,7 @@
     import Testing
 
     extension Allocations {
+        // SAFETY: allocated once and never mutated after initialisation.
         nonisolated(unsafe) static let system = Calendar.System<Int>(day: { _ in Calendar.Day(rawValue: 0) }, date: { _ in 0 })
 
         @Test
