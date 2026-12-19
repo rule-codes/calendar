@@ -183,7 +183,6 @@ extension `CalendarAlgebra Tests` {
             #expect(value.date == date)
             #expect(value.hour.value == 12)
             #expect(value.totalNanoseconds == 123_456_789)
-            #expect(Time.Epoch(reference: value).reference == value)
         }
     }
 }

@@ -20,30 +20,18 @@
             }
         }
 
-        @Test func `every named epoch and custom reference survives`() throws {
-            let origins: [(Calendar::Calendar.Gregorian.Epoch, Int, Int, Int)] = [
-                (.unix, 1970, 1, 1), (.ntp, 1900, 1, 1), (.gps, 1980, 1, 6),
-                (.tai, 1958, 1, 1), (.windows, 1601, 1, 1), (.appleAbsolute, 2001, 1, 1),
+        @Test func `every epoch of time falls on its Gregorian day`() {
+            let origins: [(Time.Instant, Int, Int, Int)] = [
+                (Time.Epoch.Unix.instant, 1970, 1, 1), (Time.Epoch.NTP.instant, 1900, 1, 1),
+                (Time.Epoch.Windows.instant, 1601, 1, 1),
             ]
-            for (epoch, year, month, day) in origins {
-                #expect(epoch.reference.year.rawValue == year)
-                #expect(epoch.reference.month.rawValue == month)
-                #expect(epoch.reference.day.rawValue == day)
-                #expect(epoch == Time.Epoch(reference: epoch.reference))
+            for (instant, year, month, day) in origins {
+                let moment = Calendar::Calendar.Gregorian.Moment(instant)
+                #expect(moment.year.rawValue == year)
+                #expect(moment.month.rawValue == month)
+                #expect(moment.day.rawValue == day)
+                #expect(moment.hour.value == 0)
             }
-            let reference = try Calendar::Calendar.Gregorian.Moment(
-                year: 2024,
-                month: 2,
-                day: 29,
-                hour: 12,
-                minute: 30,
-                second: 15,
-                millisecond: 123,
-                microsecond: 456,
-                nanosecond: 789
-            )
-            let epoch = Time.Epoch(reference: reference)
-            #expect(epoch.reference == reference)
         }
 
         @Test(arguments: [Int64(-1), 0, 1, 1_704_067_200])

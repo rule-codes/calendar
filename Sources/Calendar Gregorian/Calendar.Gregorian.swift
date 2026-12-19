@@ -1,6 +1,5 @@
 #if Gregorian
     public import Calendar
-    public import Time
 
     extension Calendar {
         public enum Gregorian {}
@@ -35,7 +34,6 @@
 
     extension Calendar.Gregorian {
         public typealias Moment = Calendar.Moment<Calendar.Gregorian.Date>
-        public typealias Epoch = Time.Epoch<Moment>
 
         public static func calendar() -> sending Calendar::Calendar.System<Date> {
             Calendar::Calendar.System(day: day, date: date)

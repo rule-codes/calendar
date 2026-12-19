@@ -202,30 +202,6 @@
                 #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 28)
                 #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 1)) - 1] == 31)
             }
-
-            @Test
-            func `Epoch - First-Class Value`() {
-
-                let unix = Calendar.Gregorian.Epoch.unix
-                let ntp = Calendar.Gregorian.Epoch.ntp
-                let gps = Calendar.Gregorian.Epoch.gps
-
-                #expect(unix.reference.year.rawValue == 1970)
-                #expect(unix.reference.month == 1)
-                #expect(unix.reference.day == 1)
-
-                #expect(ntp.reference.year.rawValue == 1900)
-                #expect(ntp.reference.month == 1)
-                #expect(ntp.reference.day == 1)
-
-                #expect(gps.reference.year.rawValue == 1980)
-                #expect(gps.reference.month == 1)
-                #expect(gps.reference.day == 6)
-
-                #expect(unix == Calendar.Gregorian.Epoch.unix)
-                #expect(unix != ntp)
-                #expect(ntp != gps)
-            }
         }
     }
 #endif
