@@ -8,10 +8,12 @@ let package = Package(
     products: [
         .library(name: "Calendar", targets: ["Calendar"]),
         .library(name: "Calendar Gregorian", targets: ["Calendar Gregorian"]),
+        .library(name: "Calendar Dependency", targets: ["Calendar Dependency"]),
     ],
     traits: [
         .trait(name: "Gregorian", description: "Calendar.Gregorian, the proleptic Gregorian calendar"),
         .trait(name: "Julian", description: "Julian integration of Calendar.Gregorian", enabledTraits: ["Gregorian"]),
+        .trait(name: "Dependency", description: "Calendar Dependency: the key `calendar` of the dependency values, a `Calendar.System<Calendar.Gregorian.Date>`", enabledTraits: ["Gregorian"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/coordinate", branch: "main"),
@@ -24,6 +26,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/optic", branch: "main"),
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
+        .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
     ],
     targets: [
         .target(
@@ -80,6 +83,25 @@ let package = Package(
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Time", package: "time"),
             ]
+        ),
+        .target(
+            name: "Calendar Dependency",
+            dependencies: [
+                .target(name: "Calendar"),
+                .target(name: "Calendar Gregorian"),
+                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Sources/Calendar Dependency"
+        ),
+        .testTarget(
+            name: "Calendar Dependency Tests",
+            dependencies: [
+                .target(name: "Calendar"),
+                .target(name: "Calendar Gregorian"),
+                .target(name: "Calendar Dependency"),
+                .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
+            ],
+            path: "Tests/Calendar Dependency Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
