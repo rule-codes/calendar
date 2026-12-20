@@ -17,7 +17,7 @@
         @Test
         func `test mode resolves the Gregorian calendar`() throws {
             let date = try Calendar.Gregorian.Date(year: 2024, month: .february, day: 29)
-            let roundTrip = withDependencies(mode: .test) {
+            let roundTrip = withDependencies(mode: .test) { () -> Calendar.Gregorian.Date? in
                 @Dependency(\.calendar) var calendar
                 do {
                     return try calendar.date(on: calendar.day(of: date))
@@ -43,7 +43,7 @@
             let expected = try Calendar.Gregorian.Date(year: 2000, month: .january, day: 1)
             let date = withDependencies {
                 $0.calendar = other
-            } operation: {
+            } operation: { () -> Calendar.Gregorian.Date? in
                 @Dependency(\.calendar) var calendar
                 do {
                     return try calendar.date(on: Calendar.Day(rawValue: 5))
