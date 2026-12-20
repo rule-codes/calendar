@@ -8,6 +8,8 @@
         }
     }
 
+    // SAFETY: a `Calendar.System` is immutable after init (`let` closures only), and the Gregorian closures
+    // built by `Calendar.Gregorian.calendar()` capture no mutable state.
     extension Calendar.System: @unchecked Sendable where Date == Calendar.Gregorian.Date {}
 
     extension Calendar.Gregorian.Key {
