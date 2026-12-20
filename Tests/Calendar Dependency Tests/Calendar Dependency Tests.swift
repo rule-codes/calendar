@@ -19,7 +19,11 @@
             let date = try Calendar.Gregorian.Date(year: 2024, month: .february, day: 29)
             let roundTrip = withDependencies(mode: .test) {
                 @Dependency(\.calendar) var calendar
-                return try? calendar.date(on: calendar.day(of: date))
+                do {
+                    return try calendar.date(on: calendar.day(of: date))
+                } catch {
+                    return nil
+                }
             }
             #expect(roundTrip == date)
         }
@@ -41,7 +45,11 @@
                 $0.calendar = other
             } operation: {
                 @Dependency(\.calendar) var calendar
-                return try? calendar.date(on: Calendar.Day(rawValue: 5))
+                do {
+                    return try calendar.date(on: Calendar.Day(rawValue: 5))
+                } catch {
+                    return nil
+                }
             }
             #expect(date == expected)
         }
