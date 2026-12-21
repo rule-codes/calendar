@@ -1,12 +1,80 @@
 # calendar
 
-Use the `Calendar` module when you have your own date representation and need to add days to it, count the days between two dates, or convert a date into another calendar's representation: describe the representation once as a `Calendar<Date>`, a pair of encode and decode directions between `Date` and the shared day coordinate `Calendar.Day`, and every calendar built that way can be converted to every other. `Calendar.Moment<Date>` pairs such a date with a time of day. For an instant on the Unix-epoch timeline, a duration or a UTC offset, use time instead; for a monotonic clock, use clock.
+Use the Calendar module when you have your own date representation and need to add days to it, count the days between two dates, or convert a date into another calendar's representation: describe the representation once as a Calendar<Date>, a pair of encode and decode directions between Date and the shared day coordinate Calendar.Day...
 
-## Laws
+Class: atom.
 
-- A `Calendar<Date>` must be a partial isomorphism: for every `Date` it encodes, decoding the resulting `Calendar.Day` yields that same date, and for every `Calendar.Day` it decodes, encoding the result yields that same day number. Nothing checks this; arithmetic and conversion silently give wrong answers for a calendar that breaks it.
-- One day is one step of `Calendar.Day.rawValue`. All calendar arithmetic happens on `Calendar.Day`, never on `Date`: `adding(days:to:)` encodes, advances, then decodes, and fails with `Calendar<Date>.Error.encode`, `Calendar<Date>.Error.arithmetic` or `Calendar<Date>.Error.decode` according to which of those three steps failed, in that order.
-- `distance(from:to:)` only encodes both dates. It never decodes and never overflows: the displacement between any two `Calendar.Day` values, including `Int64.min` to `Int64.max`, is representable, and adding it back to the start returns the end.
-- `Calendar.Day.advanced(by:)` fails with `Calendar.Day.Error.overflow` exactly when the result falls outside `Int64`.
-- `convert(_:to:)` encodes with the source calendar and decodes with the target. A target that cannot decode the day is reported in the source's error domain, as `Calendar<Date>.Error.decode` carrying the unsupported `Calendar.Day`.
-- `Calendar.Day` orders by its raw value.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/calendar", branch: "main")`
+- `.product(name: "Calendar", package: "calendar")`
+- `.product(name: "Calendar Gregorian", package: "calendar")`
+- `.product(name: "Calendar Dependency", package: "calendar")`
+
+## Products
+
+- `Calendar` (library)
+- `Calendar Gregorian` (library)
+- `Calendar Dependency` (library)
+
+## Traits
+
+- `Gregorian`
+- `Julian`
+- `Dependency`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Calendar
+
+- `Calendar` (enum)
+- `Calendar.Day` (struct)
+- `Calendar.Day.Error` (enum)
+- `Calendar.Day.Offset` (typealias)
+- `Calendar.Moment` (struct)
+- `Calendar.System` (struct)
+- `Calendar.System.Decode` (struct)
+- `Calendar.System.Decode.Error` (enum)
+- `Calendar.System.Encode` (struct)
+- `Calendar.System.Encode.Error` (enum)
+- `Calendar.System.Error` (enum)
+
+### Calendar_Gregorian
+
+- `Calendar.Gregorian` (enum)
+- `Calendar.Gregorian.Conversion` (enum)
+- `Calendar.Gregorian.Conversion.Error` (enum)
+- `Calendar.Gregorian.Date` (struct)
+- `Calendar.Gregorian.Day` (struct)
+- `Calendar.Gregorian.Days` (enum)
+- `Calendar.Gregorian.Easter` (enum)
+- `Calendar.Gregorian.Easter.Error` (enum)
+- `Calendar.Gregorian.Julian` (enum)
+- `Calendar.Gregorian.Julian.Day` (typealias)
+- `Calendar.Gregorian.Julian.Domain` (enum)
+- `Calendar.Gregorian.Julian.Domain.Day` (enum)
+- `Calendar.Gregorian.Julian.Domain.Offset` (enum)
+- `Calendar.Gregorian.Julian.Error` (enum)
+- `Calendar.Gregorian.Julian.Offset` (typealias)
+- `Calendar.Gregorian.Moment` (typealias)
+- `Calendar.Gregorian.Month` (struct)
+- `Calendar.Gregorian.Month.Day` (struct)
+- `Calendar.Gregorian.Month.Day.Error` (enum)
+- `Calendar.Gregorian.Month.Error` (enum)
+- `Calendar.Gregorian.Recurrence` (struct)
+- `Calendar.Gregorian.Recurrence.Frequency` (enum)
+- `Calendar.Gregorian.Week` (enum)
+- `Calendar.Gregorian.Week.Day` (enum)
+- `Calendar.Gregorian.Week.Day.Error` (enum)
+- `Calendar.Gregorian.Year` (struct)
+- `Calendar.Moment.Error` (enum)
