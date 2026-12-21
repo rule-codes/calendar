@@ -31,7 +31,7 @@
         @Test
         func `an overriding calendar is read`() throws {
             let other = Calendar.System<Calendar.Gregorian.Date>(
-                day: { _ in Calendar.Day(rawValue: 0) },
+                day: { _ throws(Calendar.System<Calendar.Gregorian.Date>.Encode.Error) in Calendar.Day(rawValue: 0) },
                 date: { day throws(Calendar.System<Calendar.Gregorian.Date>.Decode.Error) in
                     do throws(Calendar.Gregorian.Month.Day.Error) {
                         return try Calendar.Gregorian.Date(year: 2000, month: .january, day: 1)
