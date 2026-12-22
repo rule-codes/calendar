@@ -55,7 +55,6 @@ let package = Package(
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Optic", package: "optic"),
-                .product(name: "Either", package: "either"),
             ],
             path: "Tests/Calendar Tests"
         ),
