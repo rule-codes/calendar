@@ -32,6 +32,10 @@
     extension Calendar.Gregorian.Year: Hashable {}
     extension Calendar.Gregorian.Year: Comparable {}
 
+    extension Calendar.Gregorian.Year: CustomStringConvertible {
+        public var description: String { rawValue.description }
+    }
+
     extension Calendar.Gregorian.Year {
         public init<Value: BinaryInteger>(_ value: Value) { self.init(rawValue: Int(value)) }
     }
