@@ -16,7 +16,6 @@
         extension Tagged where Tag == Calendar.Gregorian.Julian.Domain.Day, Underlying == Double {
             public static var unixEpoch: Self { .init(_unchecked: 2_440_587.5) }
             public static var j2000: Self { .init(_unchecked: 2_451_545.0) }
-            public static var zero: Self { .init(_unchecked: 0) }
             public var modified: Double { underlying - 2_400_000.5 }
 
             public static func from(_ instant: Time.Instant) -> Self {
@@ -75,10 +74,6 @@
                 let nanoseconds = Int32(min(max(fraction * 1_000_000_000, 0), 999_999_999))
                 do { try self.init(secondsSinceUnixEpoch: whole, nanosecondFraction: nanoseconds) } catch { throw .unrepresentable }
             }
-            public static func from(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) -> Self {
-                try Self(day)
-            }
-            public var julianDay: Calendar.Gregorian.Julian.Day { .from(self) }
         }
 
         extension Calendar.Moment where Date == Calendar.Gregorian.Date {
@@ -105,10 +100,6 @@
                         nanosecond: nanoseconds % 1000
                     )
                 } catch { throw .invalidCalendar }
-            }
-            public static func from(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) -> Self { try Self(day) }
-            public var julianDay: Calendar.Gregorian.Julian.Day {
-                get throws(Calendar.Gregorian.Julian.Error) { try .from(self) }
             }
         }
     #endif

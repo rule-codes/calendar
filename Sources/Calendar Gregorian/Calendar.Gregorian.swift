@@ -11,10 +11,6 @@
             let y = Int(year)
             return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0)
         }
-
-        public static func isLeapYear<Value: BinaryInteger>(_ year: Value) -> Bool {
-            isLeapYear(Calendar.Gregorian.Year(year))
-        }
     }
 
     extension Calendar.Gregorian {

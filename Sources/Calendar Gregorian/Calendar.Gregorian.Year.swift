@@ -39,15 +39,4 @@
     extension Calendar.Gregorian.Year {
         public init<Value: BinaryInteger>(_ value: Value) { self.init(rawValue: Int(value)) }
     }
-
-    extension Calendar.Gregorian.Year {
-
-        public var isLeapYear: Bool {
-            Self.isLeapYear(self)
-        }
-
-        public static func isLeapYear(_ year: Calendar.Gregorian.Year) -> Bool {
-            Calendar.Gregorian.isLeapYear(year)
-        }
-    }
 #endif

@@ -1,6 +1,6 @@
 #if Gregorian
     public import Calendar
-    public import Difference
+    internal import Difference
     public import Tagged
 
     extension Calendar.Gregorian {
@@ -17,14 +17,8 @@
             self.init(Calendar.Day.Offset(Difference(exactly: Int(days))))
         }
 
-        public static var zero: Self { Self(0) }
-
         public static prefix func - (days: Self) -> Self {
             Self(Calendar.Day.Offset(-days.offset.underlying))
-        }
-
-        public static func + (lhs: Self, rhs: Self) throws(Difference.Error) -> Self {
-            Self(Calendar.Day.Offset(try lhs.offset.underlying.add.exact(rhs.offset.underlying)))
         }
     }
 

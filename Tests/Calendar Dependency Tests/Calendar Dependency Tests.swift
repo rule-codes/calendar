@@ -28,6 +28,20 @@
             #expect(roundTrip == date)
         }
 
+        @Test(arguments: [true, false])
+        func `the live and the preview calendar are Gregorian`(live: Bool) throws {
+            let date = try Calendar.Gregorian.Date(year: 2024, month: .february, day: 29)
+            let roundTrip = withDependencies(mode: live ? .live : .preview) { () -> Calendar.Gregorian.Date? in
+                @Dependency(\.calendar) var calendar
+                do {
+                    return try calendar.date(on: calendar.day(of: date))
+                } catch {
+                    return nil
+                }
+            }
+            #expect(roundTrip == date)
+        }
+
         @Test
         func `an overriding calendar is read`() throws {
             let other = Calendar.System<Calendar.Gregorian.Date>(

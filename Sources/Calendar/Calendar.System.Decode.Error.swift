@@ -3,3 +3,5 @@ extension Calendar.System.Decode {
         case unsupported(Calendar.Day)
     }
 }
+
+extension Calendar.System.Decode.Error: Swift.Hashable where Date: Swift.Hashable {}

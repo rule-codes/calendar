@@ -5,3 +5,5 @@ extension Calendar.System {
         case arithmetic(Calendar.Day.Error)
     }
 }
+
+extension Calendar.System.Error: Swift.Hashable where Date: Swift.Hashable {}

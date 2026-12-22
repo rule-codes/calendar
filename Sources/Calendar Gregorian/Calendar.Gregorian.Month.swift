@@ -1,6 +1,5 @@
 #if Gregorian
     public import Calendar
-    public import Cardinal
 
     extension Calendar.Gregorian {
 
@@ -39,17 +38,6 @@
 
         public static func == <Value: BinaryInteger>(lhs: Value, rhs: Calendar.Gregorian.Month) -> Bool {
             lhs == rhs.rawValue
-        }
-    }
-
-    extension Calendar.Gregorian.Month {
-
-        public func days(in year: Calendar.Gregorian.Year) -> Cardinal {
-            Self.days(in: year, month: self)
-        }
-
-        public static func days(in year: Calendar.Gregorian.Year, month: Calendar.Gregorian.Month) -> Cardinal {
-            Cardinal(UInt(Calendar.Gregorian.count(of: month, in: year)))
         }
     }
 

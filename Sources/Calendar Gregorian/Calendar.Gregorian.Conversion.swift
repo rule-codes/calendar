@@ -51,7 +51,7 @@
                     clock.hour.value, clock.minute.value, clock.second.value
                 )
             } catch {
-                preconditionFailure("Unix coordinate has no representable Calendar.Gregorian date")
+                preconditionFailure()
             }
         }
 
