@@ -1,5 +1,8 @@
 #if Gregorian
     public import Calendar
+    internal import Difference
+    internal import Magnitude
+    internal import Tagged
     public import Time
 
     extension Calendar.Gregorian {
@@ -78,8 +81,8 @@
             try self + Calendar.Gregorian.Day((Self.number(of: weekday) - Self.number(of: self.weekday) + 6) % 7 + 1)
         }
 
-        private func shifted(by months: Int128) throws(Calendar.System<Self>.Error) -> Self {
-            let index = Int128(Int(year)) * 12 + Int128(Int(month) - 1) + months
+        func shifted(by months: Int128) throws(Calendar.System<Self>.Error) -> Self {
+            let index = monthIndex + months
             let quotient = index / 12 - (index % 12 < 0 ? 1 : 0)
             guard let rawYear = Int(exactly: quotient) else { throw .arithmetic(.overflow) }
             let target = Calendar.Gregorian.Year(rawYear)
@@ -91,7 +94,11 @@
             )
         }
 
-        private static func number(of weekday: Calendar.Gregorian.Week.Day) -> Int {
+        var monthIndex: Int128 {
+            Int128(Int(year)) * 12 + Int128(Int(month) - 1)
+        }
+
+        static func number(of weekday: Calendar.Gregorian.Week.Day) -> Int {
             switch weekday {
             case .sunday: 0
             case .monday: 1
@@ -119,11 +126,7 @@
                 throw .overflow
             }
             do throws(Time.Instant.Error) {
-                return try rule.instant(
-                    local: Time.Instant(secondsSinceUnixEpoch: seconds),
-                    ambiguous: .earlier,
-                    skipped: .later
-                )
+                return try rule.first(at: Time.Instant(secondsSinceUnixEpoch: seconds))
             } catch {
                 throw .overflow
             }
@@ -137,6 +140,81 @@
                 throw .overflow
             }
             return try start(in: rule)..<next.start(in: rule)
+        }
+    }
+
+    extension Calendar.Gregorian.Date {
+
+        public func months(
+            to end: Self
+        ) throws(Calendar.System<Self>.Error) -> (months: Int, days: Calendar.Gregorian.Day) {
+            let months = try whole(monthsTo: end)
+            return (months, try end - shifted(by: Int128(months)))
+        }
+
+        public func years(
+            to end: Self
+        ) throws(Calendar.System<Self>.Error) -> (years: Int, days: Calendar.Gregorian.Day) {
+            let years = try whole(monthsTo: end) / 12
+            return (years, try end - shifted(by: Int128(years) * 12))
+        }
+
+        private func whole(monthsTo end: Self) throws(Calendar.System<Self>.Error) -> Int {
+            var months = end.monthIndex - monthIndex
+            let landing = try shifted(by: months)
+            if self <= end, end < landing { months -= 1 }
+            if end < self, landing < end { months += 1 }
+            guard let result = Int(exactly: months) else { throw .arithmetic(.overflow) }
+            return result
+        }
+    }
+
+    extension Calendar.Gregorian.Date {
+
+        public func start(of unit: Calendar.Gregorian.Unit) throws(Calendar.System<Self>.Error) -> Self {
+            switch unit {
+            case .hour, .day:
+                return self
+
+            case .week(let first):
+                let passed = (Self.number(of: weekday) - Self.number(of: first) + 7) % 7
+                return try self - Calendar.Gregorian.Day(passed)
+
+            case .month:
+                return firstOfMonth
+
+            case .quarter:
+                let month = Calendar.Gregorian.Month(unchecked: (Int(month) - 1) / 3 * 3 + 1)
+                return Calendar.Gregorian.Year.Month(year: year, month: month).first
+
+            case .year:
+                return Calendar.Gregorian.Year.Month(year: year, month: .january).first
+            }
+        }
+
+        public func rounded(to unit: Calendar.Gregorian.Unit) throws(Calendar.System<Self>.Error) -> Self {
+            switch unit {
+            case .hour, .day:
+                return self
+
+            case .week, .month, .quarter, .year:
+                let lower = try start(of: unit)
+                let upper = try lower.following(unit)
+                let system = Calendar.Gregorian.calendar()
+                let passed = try system.distance(from: lower, to: self)
+                let left = try system.distance(from: self, to: upper)
+                return passed.underlying.magnitude < left.underlying.magnitude ? lower : upper
+            }
+        }
+
+        func following(_ unit: Calendar.Gregorian.Unit) throws(Calendar.System<Self>.Error) -> Self {
+            switch unit {
+            case .hour, .day: try self + Calendar.Gregorian.Day(1)
+            case .week: try self + Calendar.Gregorian.Day(7)
+            case .month: try adding(months: 1)
+            case .quarter: try adding(months: 3)
+            case .year: try adding(years: 1)
+            }
         }
     }
 #endif

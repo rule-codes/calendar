@@ -1,5 +1,6 @@
 #if Gregorian
     public import Calendar
+    internal import Cardinal
     @_spi(Internal) public import Time
 
     extension Calendar.Moment where Date == Calendar.Gregorian.Date {
@@ -298,6 +299,31 @@
             in zone: Time.Zone = .utc
         ) throws(Calendar.Gregorian.Conversion.Error) {
             self = try Calendar.Gregorian.Conversion.moment(from: instant, in: zone)
+        }
+    }
+
+    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
+
+        public func start(of unit: Calendar.Gregorian.Unit) throws(Calendar.System<Date>.Error) -> Self {
+            Self(date: try date.start(of: unit), hour: unit == .hour ? hour : .zero)
+        }
+
+        public func rounded(to unit: Calendar.Gregorian.Unit) throws(Calendar.System<Date>.Error) -> Self {
+            let lower = try start(of: unit)
+            let upper = try lower.following(unit)
+            let position = nanosecondsSinceEpoch
+            return position - lower.nanosecondsSinceEpoch < upper.nanosecondsSinceEpoch - position ? lower : upper
+        }
+
+        private var nanosecondsSinceEpoch: Int128 {
+            seconds * 1_000_000_000 + Int128(totalNanoseconds)
+        }
+
+        private func following(_ unit: Calendar.Gregorian.Unit) throws(Calendar.System<Date>.Error) -> Self {
+            guard unit == .hour, hour.value < 23 else {
+                return Self(date: try date.following(unit == .hour ? .day : unit))
+            }
+            return Self(date: date, hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour.value + 1))))
         }
     }
 #endif
