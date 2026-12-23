@@ -24,5 +24,5 @@
     }
 
     extension Calendar.Moment.Error: Swift::Error {}
-    extension Calendar.Moment.Error: Equatable {}
+    extension Calendar.Moment.Error: Swift::Hashable {}
 #endif

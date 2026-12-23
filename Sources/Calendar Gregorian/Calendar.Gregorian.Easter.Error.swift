@@ -9,5 +9,5 @@
     }
 
     extension Calendar.Gregorian.Easter.Error: Swift::Error {}
-    extension Calendar.Gregorian.Easter.Error: Equatable {}
+    extension Calendar.Gregorian.Easter.Error: Swift::Hashable {}
 #endif

@@ -11,5 +11,5 @@
     }
 
     extension Calendar.Gregorian.Week.Day.Error: Swift::Error {}
-    extension Calendar.Gregorian.Week.Day.Error: Equatable {}
+    extension Calendar.Gregorian.Week.Day.Error: Swift::Hashable {}
 #endif

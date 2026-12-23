@@ -8,5 +8,5 @@
     }
 
     extension Calendar.Gregorian.Month.Day.Error: Swift::Error {}
-    extension Calendar.Gregorian.Month.Day.Error: Equatable {}
+    extension Calendar.Gregorian.Month.Day.Error: Swift::Hashable {}
 #endif
