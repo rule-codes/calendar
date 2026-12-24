@@ -10,8 +10,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/calendar", branch: "main")`
 - `.product(name: "Calendar", package: "calendar")`
-- `.product(name: "Calendar Gregorian", package: "calendar")`
-- `.product(name: "Calendar Dependency", package: "calendar")`
+- `.product(name: "Calendar Gregorian", package: "calendar")`, which needs `traits: ["Gregorian"]` on the `.package` line
+- `.product(name: "Calendar Dependency", package: "calendar")`, which needs `traits: ["Dependency"]` on the `.package` line
 
 ## Products
 
@@ -73,8 +73,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Calendar.Gregorian.Month.Error` (enum)
 - `Calendar.Gregorian.Recurrence` (struct)
 - `Calendar.Gregorian.Recurrence.Frequency` (enum)
+- `Calendar.Gregorian.Unit` (enum)
 - `Calendar.Gregorian.Week` (enum)
 - `Calendar.Gregorian.Week.Day` (enum)
 - `Calendar.Gregorian.Week.Day.Error` (enum)
 - `Calendar.Gregorian.Year` (struct)
+- `Calendar.Gregorian.Year.Month` (struct)
 - `Calendar.Moment.Error` (enum)
