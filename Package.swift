@@ -27,6 +27,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/either", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -41,6 +42,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Optic", package: "optic"),
                 .product(name: "Either", package: "either"),
+                .product(name: "Product Macro", package: "product"),
             ],
             path: "Sources/Calendar"
         ),

@@ -1,29 +1,19 @@
+import Product_Macro
 public import Time
 
 extension Calendar.Day {
+    @Memberwise
     public struct Time {
         public let hour: Time::Time.Day.Hour
         public let minute: Time::Time.Hour.Minute
+        @Default(Time::Time.Minute.Second.zero)
         public let second: Time::Time.Minute.Second
+        @Default(Time::Time.Second.Millisecond.zero)
         public let millisecond: Time::Time.Second.Millisecond
+        @Default(Time::Time.Millisecond.Microsecond.zero)
         public let microsecond: Time::Time.Millisecond.Microsecond
+        @Default(Time::Time.Microsecond.Nanosecond.zero)
         public let nanosecond: Time::Time.Microsecond.Nanosecond
-
-        public init(
-            hour: Time::Time.Day.Hour,
-            minute: Time::Time.Hour.Minute,
-            second: Time::Time.Minute.Second = .zero,
-            millisecond: Time::Time.Second.Millisecond = .zero,
-            microsecond: Time::Time.Millisecond.Microsecond = .zero,
-            nanosecond: Time::Time.Microsecond.Nanosecond = .zero
-        ) {
-            self.hour = hour
-            self.minute = minute
-            self.second = second
-            self.millisecond = millisecond
-            self.microsecond = microsecond
-            self.nanosecond = nanosecond
-        }
     }
 }
 
