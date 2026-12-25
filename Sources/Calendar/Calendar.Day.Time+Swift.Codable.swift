@@ -14,11 +14,11 @@
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            func component<Component>(
+            func component<Component, Failure: Swift.Error>(
                 _ key: CodingKeys,
-                _ make: (Cardinal) throws -> Component
-            ) throws -> Component {
-                let number = try container.decode(Int.self, forKey: key)
+                _ number: Int,
+                _ make: (Cardinal) throws(Failure) -> Component
+            ) throws(DecodingError) -> Component {
                 do throws(any Swift.Error) {
                     return try make(Cardinal(number))
                 } catch {
@@ -32,12 +32,12 @@
                 }
             }
             self.init(
-                hour: try component(.hour) { try Time::Time.Day.Hour($0) },
-                minute: try component(.minute) { try Time::Time.Hour.Minute($0) },
-                second: try component(.second) { try Time::Time.Minute.Second($0) },
-                millisecond: try component(.millisecond) { try Time::Time.Second.Millisecond($0) },
-                microsecond: try component(.microsecond) { try Time::Time.Millisecond.Microsecond($0) },
-                nanosecond: try component(.nanosecond) { try Time::Time.Microsecond.Nanosecond($0) }
+                hour: try component(.hour, container.decode(Int.self, forKey: .hour)) { try Time::Time.Day.Hour($0) },
+                minute: try component(.minute, container.decode(Int.self, forKey: .minute)) { try Time::Time.Hour.Minute($0) },
+                second: try component(.second, container.decode(Int.self, forKey: .second)) { try Time::Time.Minute.Second($0) },
+                millisecond: try component(.millisecond, container.decode(Int.self, forKey: .millisecond)) { try Time::Time.Second.Millisecond($0) },
+                microsecond: try component(.microsecond, container.decode(Int.self, forKey: .microsecond)) { try Time::Time.Millisecond.Microsecond($0) },
+                nanosecond: try component(.nanosecond, container.decode(Int.self, forKey: .nanosecond)) { try Time::Time.Microsecond.Nanosecond($0) }
             )
         }
 
