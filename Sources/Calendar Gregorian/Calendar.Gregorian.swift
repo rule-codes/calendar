@@ -15,16 +15,24 @@
 
     extension Calendar.Gregorian {
 
-        internal static let daysInCommonYearMonths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        internal static let daysInCommonYearMonths = (0..<12).map { count(of: Month(afterJanuary: $0), isLeap: false) }
 
-        internal static let daysInLeapYearMonths = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        internal static let daysInLeapYearMonths = (0..<12).map { count(of: Month(afterJanuary: $0), isLeap: true) }
 
         public static func days(in year: Calendar.Gregorian.Year) -> [Int] {
             isLeapYear(year) ? daysInLeapYearMonths : daysInCommonYearMonths
         }
 
         internal static func count(of month: Calendar.Gregorian.Month, in year: Calendar.Gregorian.Year) -> Int {
-            days(in: year)[Int(month) - 1]
+            count(of: month, isLeap: isLeapYear(year))
+        }
+
+        private static func count(of month: Calendar.Gregorian.Month, isLeap: Bool) -> Int {
+            switch Int(month) {
+            case 2: isLeap ? 29 : 28
+            case 4, 6, 9, 11: 30
+            default: 31
+            }
         }
     }
 
@@ -45,7 +53,12 @@
         }
 
         public static func date(on day: Calendar.Day) throws(Calendar::Calendar.System<Calendar.Gregorian.Date>.Decode.Error) -> Date {
+            let (number, month, dayOfMonth) = components(on: day)
+            guard let year = Int(exactly: number) else { throw .unsupported(day) }
+            return Date(unchecked: Year(rawValue: year), month: month, day: dayOfMonth)
+        }
 
+        static func components(on day: Calendar.Day) -> (year: Int128, month: Month, day: Month.Day) {
             let shifted = Int128(Int64(day)) + 305
             let era = floorDivide(shifted, by: 146_097)
             let dayOfEra = shifted - era * 146_097
@@ -54,17 +67,11 @@
             let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
             let shiftedMonth = (5 * dayOfYear + 2) / 153
             let dateDay = dayOfYear - (153 * shiftedMonth + 2) / 5 + 1
-            let month = shiftedMonth + (shiftedMonth < 10 ? 3 : -9)
-            guard let dateYear = Int(exactly: year + (month <= 2 ? 1 : 0)) else {
-                throw .unsupported(day)
-            }
-
-            let dateMonth = Month(unchecked: Int(month))
-            do throws(Calendar.Gregorian.Month.Day.Error) {
-                return try Date(year: Year(dateYear), month: dateMonth, day: Int(dateDay))
-            } catch {
-                throw .unsupported(day)
-            }
+            return (
+                year + (shiftedMonth < 10 ? 0 : 1),
+                Month(afterJanuary: Int(truncatingIfNeeded: shiftedMonth) &+ 2),
+                Month.Day(unchecked: Int(truncatingIfNeeded: dateDay))
+            )
         }
 
         static func fixedDay(year: Year, month: Month, day: Month.Day) -> Int128 {

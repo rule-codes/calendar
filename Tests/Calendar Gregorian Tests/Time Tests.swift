@@ -27,17 +27,17 @@
             func `GregorianCalendar - Days in Month`() {
                 #expect(
                     Calendar.Gregorian
-                        .days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 29
+                        .days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month.february) - 1] == 29
                 )
                 #expect(
                     Calendar.Gregorian
-                        .days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 28
+                        .days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month.february) - 1] == 28
                 )
                 #expect(
-                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 1)) - 1] == 31
+                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month.january) - 1] == 31
                 )
                 #expect(
-                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 4)) - 1] == 30
+                    Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month.april) - 1] == 30
                 )
             }
 
@@ -176,7 +176,7 @@
 
                 let seconds = Calendar.Gregorian.Conversion.seconds(from: components)
 
-                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(seconds))
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(seconds))
                 #expect(roundTrip.year.rawValue == 2024)
                 #expect(roundTrip.month == 1)
                 #expect(roundTrip.day == 15)
@@ -198,9 +198,9 @@
                 #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(2024)) == true)
                 #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(2100)) == false)
 
-                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 29)
-                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1] == 28)
-                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month(unchecked: 1)) - 1] == 31)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month.february) - 1] == 29)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2023))[Int(Calendar.Gregorian.Month.february) - 1] == 28)
+                #expect(Calendar.Gregorian.days(in: Calendar.Gregorian.Year(2024))[Int(Calendar.Gregorian.Month.january) - 1] == 31)
             }
         }
     }

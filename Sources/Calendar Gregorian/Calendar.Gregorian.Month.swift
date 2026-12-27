@@ -18,8 +18,9 @@
 
     extension Calendar.Gregorian.Month {
 
-        internal init(unchecked value: Int) {
-            self.rawValue = value
+        internal init(afterJanuary months: Int) {
+            let remainder = months % 12
+            self.rawValue = (remainder < 0 ? remainder + 12 : remainder) + 1
         }
     }
 
@@ -43,29 +44,29 @@
 
     extension Calendar.Gregorian.Month {
 
-        public static let january = Self(unchecked: 1)
+        public static let january = Self(afterJanuary: 0)
 
-        public static let february = Self(unchecked: 2)
+        public static let february = Self(afterJanuary: 1)
 
-        public static let march = Self(unchecked: 3)
+        public static let march = Self(afterJanuary: 2)
 
-        public static let april = Self(unchecked: 4)
+        public static let april = Self(afterJanuary: 3)
 
-        public static let may = Self(unchecked: 5)
+        public static let may = Self(afterJanuary: 4)
 
-        public static let june = Self(unchecked: 6)
+        public static let june = Self(afterJanuary: 5)
 
-        public static let july = Self(unchecked: 7)
+        public static let july = Self(afterJanuary: 6)
 
-        public static let august = Self(unchecked: 8)
+        public static let august = Self(afterJanuary: 7)
 
-        public static let september = Self(unchecked: 9)
+        public static let september = Self(afterJanuary: 8)
 
-        public static let october = Self(unchecked: 10)
+        public static let october = Self(afterJanuary: 9)
 
-        public static let november = Self(unchecked: 11)
+        public static let november = Self(afterJanuary: 10)
 
-        public static let december = Self(unchecked: 12)
+        public static let december = Self(afterJanuary: 11)
     }
 
     extension Calendar.Gregorian.Month: RawRepresentable {}

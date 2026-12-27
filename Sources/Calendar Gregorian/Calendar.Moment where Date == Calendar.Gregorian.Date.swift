@@ -5,36 +5,6 @@
 
     extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
-        package init(
-            _unchecked: Void,
-            year: Int,
-            month: Int,
-            day: Int,
-            hour: Int,
-            minute: Int,
-            second: Int,
-            millisecond: Int = 0,
-            microsecond: Int = 0,
-            nanosecond: Int = 0
-        ) {
-            self = Self(
-                date: .init(
-                    unchecked: Calendar.Gregorian.Year(year),
-                    month: Calendar.Gregorian.Month(unchecked: month),
-                    day: Calendar.Gregorian.Month.Day(unchecked: day)
-                ),
-                hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour))),
-                minute: Time.Hour.Minute(unchecked: Cardinal(UInt(minute))),
-                second: Time.Minute.Second(unchecked: Cardinal(UInt(second))),
-                millisecond: Time.Second.Millisecond(unchecked: Cardinal(UInt(millisecond))),
-                microsecond: Time.Millisecond.Microsecond(unchecked: Cardinal(UInt(microsecond))),
-                nanosecond: Time.Microsecond.Nanosecond(unchecked: Cardinal(UInt(nanosecond)))
-            )
-        }
-    }
-
-    extension Calendar.Moment where Date == Calendar.Gregorian.Date {
-
         public init<Value: BinaryInteger>(
             year: Value,
             month: Value,
@@ -76,7 +46,8 @@
             microsecond: Value = 0,
             nanosecond: Value = 0
         ) throws(Calendar.Gregorian.Moment.Error) {
-            let y = Calendar.Gregorian.Year(year)
+            guard let number = Int(exactly: year) else { throw Error.yearOutOfRange(Int(clamping: year)) }
+            let y = Calendar.Gregorian.Year(rawValue: number)
 
             let date: Calendar.Gregorian.Date
             do throws(Calendar.Gregorian.Month.Day.Error) {
@@ -148,44 +119,46 @@
     extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
         public init(
-            secondsSinceEpoch: some BinaryInteger
+            secondsSinceEpoch: Int64
         ) {
-            self.init(_unchecked: (), secondsSinceEpoch: Int(secondsSinceEpoch), nanoseconds: 0)
+            self.init(_unchecked: (), secondsSinceEpoch: secondsSinceEpoch, nanoseconds: 0)
         }
 
         public init(
-            secondsSinceEpoch: some BinaryInteger,
+            secondsSinceEpoch: Int64,
             nanoseconds: some BinaryInteger
         ) throws(Calendar.Gregorian.Moment.Error) {
             guard let nanoseconds = Int(exactly: nanoseconds), nanoseconds >= 0 && nanoseconds < 1_000_000_000 else {
                 throw Error.nanosecondOutOfRange(Int(clamping: nanoseconds))
             }
-            self.init(_unchecked: (), secondsSinceEpoch: Int(secondsSinceEpoch), nanoseconds: nanoseconds)
+            self.init(_unchecked: (), secondsSinceEpoch: secondsSinceEpoch, nanoseconds: nanoseconds)
         }
 
-        package init(
+        init(
             _unchecked: (),
-            secondsSinceEpoch: Int,
+            secondsSinceEpoch: Int64,
             nanoseconds: Int
         ) {
-            let (year, month, day, hour, minute, second) = Calendar.Gregorian.Conversion
-                .components(fromSecondsSinceEpoch: secondsSinceEpoch)
+            let (date, hour, minute, second) = Calendar.Gregorian.Conversion.components(fromSecondsSinceEpoch: secondsSinceEpoch)
+            self.init(_unchecked: (), date: date, hour: hour, minute: minute, second: second, nanoseconds: nanoseconds)
+        }
 
-            let millisecond = nanoseconds / 1_000_000
-            let microsecond = (nanoseconds % 1_000_000) / 1_000
-            let nanosecond = nanoseconds % 1_000
-
-            self = .init(
-                _unchecked: (),
-                year: year,
-                month: month,
-                day: day,
+        init(
+            _unchecked: (),
+            date: Calendar.Gregorian.Date,
+            hour: Time.Day.Hour,
+            minute: Time.Hour.Minute,
+            second: Time.Minute.Second,
+            nanoseconds: Int
+        ) {
+            self.init(
+                date: date,
                 hour: hour,
                 minute: minute,
                 second: second,
-                millisecond: millisecond,
-                microsecond: microsecond,
-                nanosecond: nanosecond
+                millisecond: Time.Second.Millisecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds / 1_000_000))),
+                microsecond: Time.Millisecond.Microsecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds % 1_000_000 / 1_000))),
+                nanosecond: Time.Microsecond.Nanosecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds % 1_000)))
             )
         }
     }
@@ -220,7 +193,7 @@
 
             self = .init(
                 _unchecked: (),
-                secondsSinceEpoch: Int(instant.seconds),
+                secondsSinceEpoch: instant.seconds,
                 nanoseconds: Int(instant.nanoseconds)
             )
         }
@@ -312,18 +285,18 @@
             let lower = try start(of: unit)
             let upper = try lower.following(unit)
             let position = nanosecondsSinceEpoch
-            return position - lower.nanosecondsSinceEpoch < upper.nanosecondsSinceEpoch - position ? lower : upper
+            return position &- lower.nanosecondsSinceEpoch < upper.nanosecondsSinceEpoch &- position ? lower : upper
         }
 
         private var nanosecondsSinceEpoch: Int128 {
-            seconds * 1_000_000_000 + Int128(totalNanoseconds)
+            seconds &* 1_000_000_000 &+ Int128(totalNanoseconds)
         }
 
         private func following(_ unit: Calendar.Gregorian.Unit) throws(Calendar.System<Date>.Error) -> Self {
             guard unit == .hour, hour.value < 23 else {
-                return Self(date: try date.following(unit == .hour ? .day : unit))
+                return Self(date: try date.following(unit))
             }
-            return Self(date: date, hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour.value + 1))))
+            return Self(date: date, hour: Time.Day.Hour(unchecked: Cardinal(UInt(bitPattern: hour.value &+ 1))))
         }
     }
 #endif

@@ -5,7 +5,7 @@
 
     extension Dependency.Values {
 
-        public var calendar: Calendar.System<Calendar.Gregorian.Date> {
+        public var calendar: Calendar.System<Calendar.Gregorian.Date>.Source {
             get { self[Calendar.Gregorian.Key.self] }
             set { self[Calendar.Gregorian.Key.self] = newValue }
         }

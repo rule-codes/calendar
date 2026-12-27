@@ -6,7 +6,6 @@
             public enum Error: Swift::Error, Equatable {
                 case nonfinite
                 case unrepresentable
-                case invalidCalendar
             }
         }
     #endif

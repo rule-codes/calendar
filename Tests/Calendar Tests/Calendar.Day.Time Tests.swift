@@ -28,6 +28,16 @@ struct `Calendar.Day.Time Tests` {
 
         #expect(earlier < later)
     }
+
+    @Test
+    func `times within one second compare by their nanoseconds`() throws {
+        let earlier = Calendar.Day.Time(hour: .zero, minute: .zero, microsecond: try Time::Time.Millisecond.Microsecond(999))
+        let later = Calendar.Day.Time(hour: .zero, minute: .zero, millisecond: try Time::Time.Second.Millisecond(1))
+
+        #expect(earlier.totalNanoseconds == 999_000)
+        #expect(earlier < later)
+        #expect(!(later < earlier))
+    }
 }
 
 #if !hasFeature(Embedded)
@@ -47,6 +57,19 @@ struct `Calendar.Day.Time Tests` {
             #expect(Calendar.Day.Time(read) == time)
             #expect(text.contains("\"date\":5"))
             #expect(text.contains("\"hour\":12"))
+        }
+
+        @Test
+        func `a number outside a unit is refused with its place and its reason`() throws {
+            let text = #"{"hour":24,"minute":0,"second":0,"millisecond":0,"microsecond":0,"nanosecond":0}"#
+            let error = try #require(throws: DecodingError.self) { try JSONDecoder().decode(Calendar.Day.Time.self, from: Data(text.utf8)) }
+            guard case .dataCorrupted(let context) = error else {
+                Issue.record(error)
+                return
+            }
+            #expect(context.codingPath.map(\.stringValue) == ["hour"])
+            #expect(context.debugDescription == "24 is not a hour.")
+            #expect(context.underlyingError is Time::Time.Day.Hour.Error)
         }
     }
 #endif

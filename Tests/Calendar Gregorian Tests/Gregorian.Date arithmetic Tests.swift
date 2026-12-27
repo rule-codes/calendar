@@ -4,7 +4,7 @@
     import Testing
 
     private func date(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws(Calendar.Gregorian.Month.Day.Error) -> Calendar.Gregorian.Date {
-        try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(year), month: month, day: day)
+        try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: year), month: month, day: day)
     }
 
     enum `Calendar.Gregorian.Date arithmetic Tests` {}
@@ -70,7 +70,7 @@
                     let next = try start.next(weekday)
                     let distance = try next - start
                     #expect(next.weekday == weekday)
-                    #expect((1...7).contains { Calendar.Gregorian.Day($0) == distance })
+                    #expect((1...7).contains { Calendar.Gregorian.Day(.init(exactly: $0)) == distance })
                 }
             }
         }

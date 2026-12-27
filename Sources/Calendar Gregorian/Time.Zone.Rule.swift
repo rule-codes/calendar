@@ -1,41 +1,31 @@
 #if Gregorian
-    internal import Cardinal
-    internal import Magnitude
-    internal import Polarity
-    internal import Tagged
     internal import Time
 
     extension Time.Zone.Rule {
 
         func first(at local: Time.Instant) throws(Time.Instant.Error) -> Time.Instant {
             let later = try instant(local: local, ambiguous: .earlier, skipped: .later)
-            guard try later.advanced(exactly: .seconds(seconds(at: later))) != local else { return later }
+            guard try later.advanced(exactly: offset(at: later).duration) != local else { return later }
             let earlier = try instant(local: local, ambiguous: .earlier, skipped: .earlier)
-            return try change(after: earlier, through: later)
+            return change(after: earlier, through: later)
         }
 
         func change(
             after start: Time.Instant,
             through end: Time.Instant
-        ) throws(Time.Instant.Error) -> Time.Instant {
+        ) -> Time.Instant {
             let zone = offset(at: start)
             var lower = start.seconds
             var upper = end.seconds
-            while upper - lower > 1 {
-                let middle = lower + (upper - lower) / 2
-                if offset(at: try Time.Instant(secondsSinceUnixEpoch: middle, nanosecondFraction: 0)) == zone {
+            while true {
+                let middle = (lower & upper) &+ ((lower ^ upper) >> 1)
+                guard middle > lower else { return Time.Instant(secondsSinceUnixEpoch: upper) }
+                if offset(at: Time.Instant(secondsSinceUnixEpoch: middle)) == zone {
                     lower = middle
                 } else {
                     upper = middle
                 }
             }
-            return try Time.Instant(secondsSinceUnixEpoch: upper, nanosecondFraction: 0)
-        }
-
-        func seconds(at instant: Time.Instant) -> Int64 {
-            let offset = offset(at: instant).offset.underlying
-            let magnitude = Int64(Int(bitPattern: offset.magnitude.value))
-            return offset.polarity == .negative ? -magnitude : magnitude
         }
     }
 #endif

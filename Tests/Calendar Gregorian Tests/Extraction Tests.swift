@@ -50,11 +50,11 @@
 
         @Test func `weekday uses the gregorian day coordinate across negative years`() throws {
             let last = try Calendar::Calendar.Gregorian.Moment(year: -497, month: 12, day: 31, hour: 0, minute: 0, second: 0)
-            let next = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(last.seconds) + Time.Conversion.Seconds.day)
+            let next = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(last.seconds) + Int64(Time.Conversion.Seconds.day))
             let week: [Calendar::Calendar.Gregorian.Week.Day] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
             let index = try #require(week.firstIndex(of: last.weekday))
             #expect(next.weekday == week[(index + 1) % 7])
-            #expect(Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(last.seconds) + 7 * Time.Conversion.Seconds.day).weekday == last.weekday)
+            #expect(Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(last.seconds) + 7 * Int64(Time.Conversion.Seconds.day)).weekday == last.weekday)
         }
     }
 

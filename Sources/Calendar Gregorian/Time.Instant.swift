@@ -41,12 +41,12 @@
             var date = try gregorian(in: rule).date
             var start = self
             while start <= self {
-                do throws(Calendar.System<Calendar.Gregorian.Date>.Error) {
+                do {
                     date = try date.start(of: unit).following(unit)
+                    start = try date.start(in: rule)
                 } catch {
                     throw .overflow
                 }
-                start = try date.start(in: rule)
             }
             return start
         }
@@ -54,26 +54,23 @@
         private func nextHour(in rule: Time.Zone.Rule) throws(Time.Instant.Error) -> Time.Instant {
             var current = self
             while true {
-                let offset = rule.seconds(at: current)
-                let local = try current.advanced(exactly: .seconds(offset))
-                let boundary = try Time.Instant(
-                    secondsSinceUnixEpoch: local.seconds - Self.remainder(of: local.seconds) + Self.hour,
-                    nanosecondFraction: 0
-                )
-                let candidate = try boundary.advanced(exactly: .seconds(-offset))
-                guard rule.offset(at: candidate) != rule.offset(at: current) else { return candidate }
-                let change = try rule.change(after: current, through: candidate)
-                let reading = try change.advanced(exactly: .seconds(rule.seconds(at: change)))
-                if Self.remainder(of: reading.seconds) == 0 || reading > boundary { return change }
+                let zone = rule.offset(at: current)
+                let local = try current.advanced(exactly: zone.duration).seconds
+                let boundary = try Time.Instant(secondsSinceUnixEpoch: local).advanced(exactly: .seconds(Self.remaining(at: local)))
+                let candidate = try boundary.advanced(exactly: zone.inverted().duration)
+                guard rule.offset(at: candidate) != zone else { return candidate }
+                let change = rule.change(after: current, through: candidate)
+                let reading = try change.advanced(exactly: rule.offset(at: change).duration)
+                if reading.seconds % Self.hour == 0 || reading > boundary { return change }
                 current = change
             }
         }
 
-        private static let hour: Int64 = 3_600
+        private static var hour: Int64 { 3_600 }
 
-        private static func remainder(of seconds: Int64) -> Int64 {
+        private static func remaining(at seconds: Int64) -> Int64 {
             let remainder = seconds % hour
-            return remainder < 0 ? remainder + hour : remainder
+            return remainder < 0 ? -remainder : hour - remainder
         }
     }
 #endif

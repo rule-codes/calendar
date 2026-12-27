@@ -4,6 +4,8 @@
 
         public enum Error {
 
+            case invalidYear(Int)
+
             case invalidMonth(Int)
 
             case invalidDay(Int, month: Int, year: Int)

@@ -5,6 +5,8 @@
 
         public enum Error {
 
+            case yearOutOfRange(Int)
+
             case monthOutOfRange(Int)
 
             case dayOutOfRange(Int, month: Int, year: Int)

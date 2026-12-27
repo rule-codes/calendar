@@ -12,11 +12,13 @@
         }
     }
 
-    extension Calendar.Gregorian.Day {
-        public init(_ days: some BinaryInteger) {
-            self.init(Calendar.Day.Offset(Difference(exactly: Int(days))))
+    extension Calendar.Gregorian.Day: ExpressibleByIntegerLiteral {
+        public init(integerLiteral days: Int) {
+            self.init(Calendar.Day.Offset(exactly: days))
         }
+    }
 
+    extension Calendar.Gregorian.Day {
         public static prefix func - (days: Self) -> Self {
             Self(Calendar.Day.Offset(-days.offset.underlying))
         }

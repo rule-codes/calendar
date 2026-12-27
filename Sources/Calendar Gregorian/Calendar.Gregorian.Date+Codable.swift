@@ -14,7 +14,7 @@
             let month = try container.decode(Int.self, forKey: .month)
             let day = try container.decode(Int.self, forKey: .day)
             do throws(any Swift.Error) {
-                try self.init(year: Calendar.Gregorian.Year(year), month: Calendar.Gregorian.Month(month), day: day)
+                try self.init(year: Calendar.Gregorian.Year(rawValue: year), month: Calendar.Gregorian.Month(month), day: day)
             } catch {
                 throw DecodingError.dataCorrupted(
                     DecodingError.Context(

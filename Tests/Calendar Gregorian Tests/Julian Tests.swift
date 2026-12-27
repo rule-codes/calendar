@@ -144,6 +144,35 @@
                     #expect(abs(mjd.underlying - 51544.5) < 0.0001)
                 }
 
+                @Test(arguments: [Double.nan, .infinity, -.infinity])
+                func `a day that is no number has no time`(_ day: Double) {
+                    let day = Calendar.Gregorian.Julian.Day(day)
+                    #expect(throws: Calendar.Gregorian.Julian.Error.nonfinite) { try Time.Instant(day) }
+                    #expect(throws: Calendar.Gregorian.Julian.Error.nonfinite) { try Calendar.Gregorian.Moment(day) }
+                }
+
+                @Test(arguments: [1e30, -1e30, Double.greatestFiniteMagnitude])
+                func `a day outside the range of Int64 has no time`(_ day: Double) {
+                    let day = Calendar.Gregorian.Julian.Day(day)
+                    #expect(throws: Calendar.Gregorian.Julian.Error.unrepresentable) { try Time.Instant(day) }
+                    #expect(throws: Calendar.Gregorian.Julian.Error.unrepresentable) { try Calendar.Gregorian.Moment(day) }
+                }
+
+                @Test
+                func `a year outside the range of the day count has no Julian day`() throws {
+                    let moment = try Calendar.Gregorian.Moment(year: Int.max, month: .january, day: 1)
+                    #expect(throws: Calendar.Gregorian.Julian.Error.unrepresentable) { try Calendar.Gregorian.Julian.Day.from(moment) }
+                }
+
+                @Test
+                func `a fraction of a day is read down to the nanosecond`() throws {
+                    let day = Calendar.Gregorian.Julian.Day(2_440_587.75 + 0x1p-20)
+                    let instant = try Time.Instant(day)
+                    #expect(instant.seconds == 21_600)
+                    #expect(instant.nanoseconds == 82_397_460)
+                    #expect(try Calendar.Gregorian.Moment(day) == Calendar.Gregorian.Moment(secondsSinceEpoch: 21_600, nanoseconds: 82_397_460))
+                }
+
                 @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
                 @Test
                 func `instant To Julian Day`() throws {

@@ -79,7 +79,7 @@
 
             @Test
             func `a day beyond the instant range throws overflow`() throws {
-                let day = try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(Int.max), month: .january, day: 1)
+                let day = try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: Int.max), month: .january, day: 1)
                 #expect(throws: Calendar.Gregorian.Conversion.Error.overflow) { try day.start(in: Time.Zone.Rule { _ in .utc }) }
             }
         }

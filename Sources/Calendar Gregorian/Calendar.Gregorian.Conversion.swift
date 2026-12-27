@@ -1,9 +1,6 @@
 #if Gregorian
     public import Calendar
     internal import Cardinal
-    internal import Difference
-    internal import Magnitude
-    internal import Polarity
     public import Time
 
     extension Calendar.Gregorian {
@@ -12,7 +9,7 @@
     }
 
     extension Calendar.Gregorian.Conversion {
-        static let unixEpochDay: Int128 = 719_163
+        static let unixEpochDay: Int64 = 719_163
 
         public static func seconds(from components: Calendar.Gregorian.Moment) -> Int128 {
             seconds(
@@ -33,26 +30,29 @@
             minute: Time.Hour.Minute,
             second: Time.Minute.Second
         ) -> Int128 {
-            let days = Calendar.Gregorian.fixedDay(year: year, month: month, day: day) - unixEpochDay
-            return days * Int128(Time.Conversion.Seconds.day)
-                + Int128(Int(bitPattern: Time.Conversion.seconds(hour: hour, minute: minute, second: second)))
+            midnight(year: year, month: month, day: day)
+                &+ Int128(Int(bitPattern: Time.Conversion.seconds(hour: hour, minute: minute, second: second)))
+        }
+
+        static func midnight(
+            year: Calendar.Gregorian.Year,
+            month: Calendar.Gregorian.Month,
+            day: Calendar.Gregorian.Month.Day
+        ) -> Int128 {
+            daysSinceEpoch(year: year, month: month, day: day) &* Int128(Time.Conversion.Seconds.day)
         }
 
         static func components(
-            fromSecondsSinceEpoch secondsSinceEpoch: Int
-        ) -> (year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) {
-            let clock = Time.Conversion.components(fromSeconds: Int64(secondsSinceEpoch))
-
-            let day = Calendar.Day(rawValue: clock.days + Int64(unixEpochDay))
-            do throws(Calendar::Calendar.System<Calendar.Gregorian.Date>.Decode.Error) {
-                let date = try Calendar.Gregorian.date(on: day)
-                return (
-                    Int(date.year), Int(date.month), Int(date.day),
-                    clock.hour.value, clock.minute.value, clock.second.value
-                )
-            } catch {
-                preconditionFailure()
-            }
+            fromSecondsSinceEpoch secondsSinceEpoch: Int64
+        ) -> (date: Calendar.Gregorian.Date, hour: Time.Day.Hour, minute: Time.Hour.Minute, second: Time.Minute.Second) {
+            let clock = Time.Conversion.components(fromSeconds: secondsSinceEpoch)
+            let (year, month, day) = Calendar.Gregorian.components(on: Calendar.Day(rawValue: clock.days &+ unixEpochDay))
+            let date = Calendar.Gregorian.Date(
+                unchecked: Calendar.Gregorian.Year(rawValue: Int(truncatingIfNeeded: year)),
+                month: month,
+                day: day
+            )
+            return (date, clock.hour, clock.minute, clock.second)
         }
 
         static func daysSinceEpoch(
@@ -60,7 +60,7 @@
             month: Calendar.Gregorian.Month,
             day: Calendar.Gregorian.Month.Day
         ) -> Int128 {
-            Calendar.Gregorian.fixedDay(year: year, month: month, day: day) - unixEpochDay
+            Calendar.Gregorian.fixedDay(year: year, month: month, day: day) &- Int128(unixEpochDay)
         }
     }
 
@@ -71,14 +71,12 @@
             in zone: Time.Zone = .utc
         ) throws(Error) -> Time.Instant {
             guard let seconds = Int64(exactly: seconds(from: local)) else { throw .overflow }
-            let coordinate = Time.Instant(
-                _unchecked: (),
-                secondsSinceUnixEpoch: seconds,
-                nanosecondFraction: Int32(local.totalNanoseconds)
-            )
-            let offset = duration(of: zone)
-            do {
-                return try coordinate.advanced(exactly: Swift::Duration(attoseconds: -offset.attoseconds))
+            do throws(Time.Instant.Error) {
+                let coordinate = try Time.Instant(
+                    secondsSinceUnixEpoch: seconds,
+                    nanosecondFraction: Int32(truncatingIfNeeded: local.totalNanoseconds)
+                )
+                return try coordinate.advanced(exactly: zone.inverted().duration)
             } catch {
                 throw .overflow
             }
@@ -88,18 +86,16 @@
             from instant: Time.Instant,
             in zone: Time.Zone = .utc
         ) throws(Error) -> Calendar.Gregorian.Moment {
-            let offset = duration(of: zone)
             let local: Time.Instant
             do {
-                local = try instant.advanced(exactly: offset)
+                local = try instant.advanced(exactly: zone.duration)
             } catch {
                 throw .overflow
             }
 
-            guard let seconds = Int(exactly: local.seconds) else { throw .overflow }
             return Calendar.Gregorian.Moment(
                 _unchecked: (),
-                secondsSinceEpoch: seconds,
+                secondsSinceEpoch: local.seconds,
                 nanoseconds: Int(instant.nanoseconds)
             )
         }
@@ -114,13 +110,6 @@
             } catch {
                 throw .overflow
             }
-        }
-
-        private static func duration(of zone: Time.Zone) -> Swift::Duration {
-            let offset = zone.offset.underlying
-            let magnitude = Int128(UInt(bitPattern: Int(bitPattern: offset.magnitude.value)))
-            let seconds = offset.polarity == .negative ? -magnitude : magnitude
-            return Swift::Duration(attoseconds: seconds * 1_000_000_000_000_000_000)
         }
     }
 #endif

@@ -1,7 +1,8 @@
 #if Gregorian
     #if Julian
-        public import Tagged
+        internal import Cardinal
         public import Calendar
+        public import Tagged
         public import Time
 
         extension Calendar.Gregorian {
@@ -26,22 +27,11 @@
             }
 
             public static func from(_ dateTime: Calendar.Gregorian.Moment) throws(Calendar.Gregorian.Julian.Error) -> Self {
-                do {
-                    _ = try Calendar.Gregorian.Moment(
-                        year: Int(dateTime.year),
-                        month: Int(dateTime.month),
-                        day: Int(dateTime.day),
-                        hour: dateTime.hour.value,
-                        minute: dateTime.minute.value,
-                        second: dateTime.second.value,
-                        millisecond: dateTime.millisecond.value,
-                        microsecond: dateTime.microsecond.value,
-                        nanosecond: dateTime.nanosecond.value
-                    )
-                } catch { throw .invalidCalendar }
                 let day: Calendar.Day
                 do { day = try Calendar.Gregorian.day(of: dateTime.date) } catch { throw .unrepresentable }
-                let seconds = Double(dateTime.hour.value * 3600 + dateTime.minute.value * 60 + dateTime.second.value)
+                let seconds = Double(
+                    Int(bitPattern: Time.Conversion.seconds(hour: dateTime.hour, minute: dateTime.minute, second: dateTime.second))
+                )
                 return .init(
                     _unchecked: Double(Int64(day)) + 1_721_424.5
                         + seconds / 86400 + Double(dateTime.totalNanoseconds) / 86_400_000_000_000
@@ -67,12 +57,13 @@
             public init(_ day: Calendar.Gregorian.Julian.Day) throws(Calendar.Gregorian.Julian.Error) {
                 guard day.underlying.isFinite else { throw .nonfinite }
                 let seconds = (day.underlying - 2_440_587.5) * 86400
-                guard seconds.isFinite, let whole = Int64(exactly: seconds.rounded(.down)) else {
-                    throw .unrepresentable
-                }
-                let fraction = seconds - seconds.rounded(.down)
-                let nanoseconds = Int32(min(max(fraction * 1_000_000_000, 0), 999_999_999))
-                do { try self.init(secondsSinceUnixEpoch: whole, nanosecondFraction: nanoseconds) } catch { throw .unrepresentable }
+                let floor = seconds.rounded(.down)
+                do {
+                    guard let whole = Int64(exactly: floor),
+                        let nanoseconds = Int32(exactly: min((seconds - floor) * 1_000_000_000, 999_999_999).rounded(.down))
+                    else { throw Calendar.Gregorian.Julian.Error.unrepresentable }
+                    try self.init(secondsSinceUnixEpoch: whole, nanosecondFraction: nanoseconds)
+                } catch { throw .unrepresentable }
             }
         }
 
@@ -81,25 +72,23 @@
                 guard day.underlying.isFinite else { throw .nonfinite }
                 let fixed = day.underlying - 1_721_424.5
                 let floor = fixed.rounded(.down)
-                guard let rawDay = Int64(exactly: floor) else { throw .unrepresentable }
-                let date: Calendar.Gregorian.Date
-                do { date = try Calendar.Gregorian.date(on: Calendar.Day(rawValue: rawDay)) } catch { throw .unrepresentable }
                 let seconds = (fixed - floor) * 86400
-                let whole = min(Int(seconds), 86399)
-                let nanoseconds = Int(min(max((seconds - Double(whole)) * 1_000_000_000, 0), 999_999_999))
+                let wholeSeconds = min(seconds.rounded(.down), 86399)
                 do {
-                    try self.init(
-                        year: Int(date.year),
-                        month: date.month,
-                        day: Int(date.day),
-                        hour: whole / 3600,
-                        minute: (whole % 3600) / 60,
-                        second: whole % 60,
-                        millisecond: nanoseconds / 1_000_000,
-                        microsecond: (nanoseconds % 1_000_000) / 1000,
-                        nanosecond: nanoseconds % 1000
+                    guard let rawDay = Int64(exactly: floor),
+                        let whole = Int64(exactly: wholeSeconds),
+                        let nanoseconds = Int(exactly: min((seconds - wholeSeconds) * 1_000_000_000, 999_999_999).rounded(.down))
+                    else { throw Calendar.Gregorian.Julian.Error.unrepresentable }
+                    let clock = Time.Conversion.components(fromSeconds: whole)
+                    self.init(
+                        _unchecked: (),
+                        date: try Calendar.Gregorian.date(on: Calendar.Day(rawValue: rawDay)),
+                        hour: clock.hour,
+                        minute: clock.minute,
+                        second: clock.second,
+                        nanoseconds: nanoseconds
                     )
-                } catch { throw .invalidCalendar }
+                } catch { throw .unrepresentable }
             }
         }
     #endif

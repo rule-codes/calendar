@@ -52,7 +52,8 @@
             month: Value,
             day: Value
         ) throws(Calendar.Gregorian.Week.Day.Error) {
-            let y = Calendar.Gregorian.Year(year)
+            guard let number = Int(exactly: year) else { throw Error.invalidYear(Int(clamping: year)) }
+            let y = Calendar.Gregorian.Year(rawValue: number)
             let m: Calendar.Gregorian.Month
             do throws(Calendar.Gregorian.Month.Error) {
                 m = try Calendar.Gregorian.Month(month)

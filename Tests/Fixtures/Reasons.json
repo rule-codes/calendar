@@ -1,0 +1,37 @@
+[
+  {
+    "place": "Sources/Calendar Dependency/Dependency.Values.swift calendar call",
+    "digest": "49c140b5a798b5e8-863f9566e3901714",
+    "claim": "safe",
+    "reason": "The read stops only when a key's own default reads the same key. The one default of `Calendar.Gregorian.Key` is `liveValue`, which only wraps the function `Calendar.Gregorian.calendar` in a `Calendar.System.Source` and reads no dependency; the test and the preview value are that same default.",
+    "writer": 9702
+  },
+  {
+    "place": "Sources/Calendar Dependency/Dependency.Values.swift calendar call",
+    "digest": "931d08751e8750cb-863f9566e3901714",
+    "claim": "safe",
+    "reason": "The write stores the `Calendar.System.Source` it is given. A default would be the only code that could read the key again, and `liveValue` of `Calendar.Gregorian.Key` only wraps the function `Calendar.Gregorian.calendar` and reads no dependency.",
+    "writer": 9702
+  },
+  {
+    "place": "Sources/Calendar Gregorian/Calendar.Gregorian.Date+Codable.swift init unseen",
+    "digest": "60e5cdb05b888448-47f7f6591d07a309",
+    "claim": "safe",
+    "reason": "`DecodingError.dataCorrupted` and its `Context` only store what they are given and take every value. `init(from:)` hands over the coding path of its own container, a text and the error that `init(year:month:day:)` threw.",
+    "writer": 9702
+  },
+  {
+    "place": "Sources/Calendar/Calendar.Day.Time+Swift.Codable.swift init unseen",
+    "digest": "75ff445cb56be003-2ba69b9ef364ec36",
+    "claim": "safe",
+    "reason": "`DecodingError.dataCorrupted` and its `Context` only store what they are given and take every value. `component` hands over the coding path of its container with the key it read, a text and the error that `make` threw.",
+    "writer": 9702
+  },
+  {
+    "place": "Sources/Calendar Gregorian/Calendar.Gregorian.swift Calendar.Gregorian.date unrun",
+    "digest": "7fda7898a701d8f8",
+    "claim": "unreachable",
+    "reason": "Where `Int` has 64 bits, the year of every `Calendar.Day` fits in it: `components(on:)` divides a day count of `Int64` by the 146097 days of 400 years. Where `Int` has 32 bits it does not, so the guard stays, and no test on this platform reaches it.",
+    "writer": 9702
+  }
+]

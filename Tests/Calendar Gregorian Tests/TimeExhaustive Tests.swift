@@ -15,7 +15,7 @@
                 arguments: [400, 800, 1200, 1600, 2000, 2400]
             )
             func `Leap Year - Years divisible by 400`(year: Int) {
-                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(year)) == true)
+                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(rawValue: year)) == true)
             }
 
             @Test(
@@ -25,7 +25,7 @@
                 ]
             )
             func `Leap Year - Years divisible by 100 but not 400`(year: Int) {
-                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(year)) == false)
+                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(rawValue: year)) == false)
             }
 
             @Test(
@@ -35,7 +35,7 @@
                 ]
             )
             func `Leap Year - Years divisible by 4 but not 100`(year: Int) {
-                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(year)) == true)
+                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(rawValue: year)) == true)
             }
 
             @Test(
@@ -46,7 +46,7 @@
                 ]
             )
             func `Leap Year - Years not divisible by 4`(year: Int) {
-                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(year)) == false)
+                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(rawValue: year)) == false)
             }
 
             @Test(
@@ -59,7 +59,7 @@
                 ]
             )
             func `Leap Year - Special cases`(year: Int, isLeap: Bool) {
-                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(year)) == isLeap)
+                #expect(Calendar.Gregorian.isLeapYear(Calendar.Gregorian.Year(rawValue: year)) == isLeap)
             }
 
             @Test
@@ -68,7 +68,7 @@
                 let expected = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
                 for month in 1...12 {
-                    let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
+                    let days = Calendar.Gregorian.days(in: year)[month - 1]
                     #expect(
                         days == expected[month - 1],
                         "Month \(month) in leap year 2024 should have \(expected[month - 1]) days"
@@ -82,7 +82,7 @@
                 let expected = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
                 for month in 1...12 {
-                    let days = Calendar.Gregorian.days(in: year)[Int(Calendar.Gregorian.Month(unchecked: month)) - 1]
+                    let days = Calendar.Gregorian.days(in: year)[month - 1]
                     #expect(
                         days == expected[month - 1],
                         "Month \(month) in non-leap year 2023 should have \(expected[month - 1]) days"
@@ -103,7 +103,7 @@
                 ]
             )
             func `Days in Month - February in various years`(year: Int, expectedDays: Int) {
-                let days = Calendar.Gregorian.days(in: Calendar.Gregorian.Year(year))[Int(Calendar.Gregorian.Month(unchecked: 2)) - 1]
+                let days = Calendar.Gregorian.days(in: Calendar.Gregorian.Year(rawValue: year))[Int(Calendar.Gregorian.Month.february) - 1]
                 #expect(days == expectedDays)
             }
 

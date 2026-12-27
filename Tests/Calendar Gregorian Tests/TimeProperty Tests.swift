@@ -22,7 +22,7 @@
 
                 for year in testYears {
                     let daysInMonths =
-                        Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(year))
+                        Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(rawValue: year))
                         ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
                         : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
@@ -90,7 +90,7 @@
                 let original = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
 
                 let epochSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: original)
-                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(epochSeconds))
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(epochSeconds))
 
                 #expect(roundTrip.year.rawValue == original.year.rawValue)
                 #expect(roundTrip.month == original.month)
@@ -184,7 +184,7 @@
                     "Epoch mismatch for \(date.year)-\(date.month)-\(date.day) \(time.hour):\(time.minute):\(time.second)"
                 )
 
-                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
+                let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(ourSeconds))
                 #expect(roundTrip.year.rawValue == date.year)
                 #expect(roundTrip.month == date.month)
                 #expect(roundTrip.day == date.day)
@@ -199,7 +199,7 @@
                 }
             )
             func `Property: Days in month matches Foundation`(year: Int, month: Int) {
-                let ourDays = Calendar::Calendar.Gregorian.days(in: Calendar::Calendar.Gregorian.Year(year))[Int(Calendar::Calendar.Gregorian.Month(unchecked: month)) - 1]
+                let ourDays = Calendar::Calendar.Gregorian.days(in: Calendar::Calendar.Gregorian.Year(rawValue: year))[month - 1]
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -228,7 +228,7 @@
                 arguments: Array(1900...2400)
             )
             func `Property: Leap year matches Foundation`(year: Int) {
-                let ourResult = Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(year))
+                let ourResult = Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(rawValue: year))
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt
@@ -259,7 +259,7 @@
             func `Property: Every day from 2020-2024 matches Foundation`() throws(Calendar::Calendar.Gregorian.Moment.Error) {
                 for year in 2020...2024 {
                     let daysInMonths =
-                        Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(year))
+                        Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(rawValue: year))
                         ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
                         : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 

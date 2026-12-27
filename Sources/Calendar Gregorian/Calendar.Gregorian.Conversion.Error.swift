@@ -5,6 +5,7 @@
         public enum Error: Swift::Error, Hashable {
 
             case overflow
+            case unordered
         }
     }
 #endif

@@ -4,7 +4,7 @@
     import Testing
 
     private func date(_ year: Int, _ month: Calendar.Gregorian.Month, _ day: Int) throws(Calendar.Gregorian.Month.Day.Error) -> Calendar.Gregorian.Date {
-        try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(year), month: month, day: day)
+        try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: year), month: month, day: day)
     }
 
     @Suite struct `Calendar.Gregorian.Year.Month Tests` {

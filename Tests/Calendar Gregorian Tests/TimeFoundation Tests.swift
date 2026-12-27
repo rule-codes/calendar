@@ -150,7 +150,7 @@
             )
             func `Epoch Conversion - Round trip with Foundation`(seconds: Int) throws {
 
-                let time = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: seconds)
+                let time = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(seconds))
 
                 let roundTripSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
@@ -201,7 +201,7 @@
                             "Mismatch on \(year)-\(month)-\(day): ours=\(ourSeconds) foundation=\(foundationSeconds)"
                         )
 
-                        let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
+                        let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(ourSeconds))
                         #expect(roundTrip.year.rawValue == year)
                         #expect(roundTrip.month == month)
                         #expect(roundTrip.day == day)
@@ -329,7 +329,7 @@
                 ]
             )
             func `Leap Year - Validate against Foundation`(year: Int) {
-                let ourResult = Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(year))
+                let ourResult = Calendar::Calendar.Gregorian.isLeapYear(Calendar::Calendar.Gregorian.Year(rawValue: year))
 
                 var calendar = Foundation.Calendar(identifier: .gregorian)
                 calendar.timeZone = TimeZone.gmt

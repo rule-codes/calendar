@@ -76,7 +76,7 @@
             let time = try Calendar::Calendar.Gregorian.Moment(year: year, month: month, day: day, hour: 0, minute: 0, second: 0)
             let ourSeconds = Calendar::Calendar.Gregorian.Conversion.seconds(from: time)
 
-            let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int(ourSeconds))
+            let roundTrip = Calendar::Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(ourSeconds))
 
             #expect(roundTrip.year.rawValue == year)
             #expect(roundTrip.month.rawValue == month)
@@ -128,13 +128,8 @@
         ) {
             let seconds =
                 secondsSinceEpochDays * Time.Conversion.Seconds.day
-            let (year, month, day, _, _, _) = Calendar::Calendar.Gregorian.Conversion.components(
-                fromSecondsSinceEpoch: seconds
-            )
-            #expect(
-                (1...12).contains(month),
-                "month=\(month) out of range for computed year=\(year) day=\(day)"
-            )
+            let date = Calendar::Calendar.Gregorian.Conversion.components(fromSecondsSinceEpoch: Int64(seconds)).date
+            #expect((1...12).contains(Int(date.month)), "month out of range in \(date)")
         }
 
         @Test
@@ -157,11 +152,10 @@
             )
             #expect(firstDayOfMinus496 == lastDayOfMinus497 + 1)
 
-            let (backYear, backMonth, backDay, _, _, _) = Calendar::Calendar.Gregorian.Conversion.components(
-                fromSecondsSinceEpoch: Int(firstDayOfMinus496)
-                    * Time.Conversion.Seconds.day
-            )
-            #expect((backYear, backMonth, backDay) == (-496, 1, 1))
+            let back = Calendar::Calendar.Gregorian.Conversion.components(
+                fromSecondsSinceEpoch: Int64(firstDayOfMinus496) * Int64(Time.Conversion.Seconds.day)
+            ).date
+            #expect(try back == Calendar::Calendar.Gregorian.Date(year: yearMinus496, month: january, day: 1))
         }
     }
 #endif

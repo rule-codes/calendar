@@ -17,7 +17,7 @@
                 (2000, .january, 1, 730_120),
             ]
             for (year, month, day, ordinal) in anchors {
-                let date = try Calendar.Gregorian.Date(year: .init(year), month: month, day: day)
+                let date = try Calendar.Gregorian.Date(year: .init(rawValue: year), month: month, day: day)
                 #expect(try calendar.day(of: date).rawValue == ordinal)
                 #expect(try calendar.date(on: Calendar.Day(rawValue: ordinal)) == date)
             }
@@ -42,7 +42,7 @@
         @Test func `dates outside coordinate range report failure`() throws {
             let calendar = Calendar.Gregorian.calendar()
             for year in [Int.min, Int.max] {
-                let date = try Calendar.Gregorian.Date(year: .init(year), month: .january, day: 1)
+                let date = try Calendar.Gregorian.Date(year: .init(rawValue: year), month: .january, day: 1)
                 #expect(throws: Calendar.System<Calendar.Gregorian.Date>.Encode.Error.unsupported) { try calendar.day(of: date) }
             }
         }

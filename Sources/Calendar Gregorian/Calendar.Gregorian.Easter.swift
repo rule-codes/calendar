@@ -31,7 +31,7 @@
             let monthRaw = (h + l - 7 * m + 114) / 31
             let dayRaw = ((h + l - 7 * m + 114) % 31) + 1
 
-            let month = Calendar.Gregorian.Month(unchecked: monthRaw)
+            let month = Calendar.Gregorian.Month(afterJanuary: monthRaw - 1)
             let day = Calendar.Gregorian.Month.Day(unchecked: dayRaw)
 
             return (month: month, day: day)

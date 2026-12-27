@@ -18,11 +18,12 @@ extension Calendar.Day {
     public var rawValue: Int64 { position[0] }
 
     private static func displacement(from start: Self, to end: Self) -> Offset {
-        let delta = Int128(end.rawValue) - Int128(start.rawValue)
+        let isBackward = end.rawValue < start.rawValue
+        let distance = isBackward ? start.rawValue &- end.rawValue : end.rawValue &- start.rawValue
         return Offset(
             _unchecked: Difference(
-                polarity: delta < 0 ? .negative : .positive,
-                magnitude: Difference.Magnitude(Cardinal(UInt(delta.magnitude)))
+                polarity: isBackward ? .negative : .positive,
+                magnitude: Difference.Magnitude(Cardinal(UInt(UInt64(bitPattern: distance))))
             )
         )
     }
@@ -36,12 +37,7 @@ extension Calendar.Day {
     }
 
     public func adding(_ days: Int64) throws(Error) -> Self {
-        let magnitude = UInt(days.magnitude)
-        let delta = Difference(
-            polarity: days < 0 ? .negative : .positive,
-            magnitude: Difference.Magnitude(Cardinal(magnitude))
-        )
-        return try advanced(by: Offset(_unchecked: delta))
+        try advanced(by: Offset(exactly: Int(days)))
     }
 
     public func distance(to other: Self) -> Offset { Self.displacement(from: self, to: other) }
