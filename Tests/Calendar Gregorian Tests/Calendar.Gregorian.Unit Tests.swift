@@ -12,7 +12,7 @@
         try Calendar.Gregorian.Moment(year: year, month: month, day: day).instant().seconds
     }
 
-    private func rule(at transition: Int64, from before: Int, to after: Int) -> Time.Zone.Rule {
+    private func rule(at transition: Int64, from before: Difference, to after: Difference) -> Time.Zone.Rule {
         Time.Zone.Rule { instant in .seconds(instant.seconds < transition ? before : after) }
     }
 

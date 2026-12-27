@@ -41,9 +41,9 @@
         static func components(
             fromSecondsSinceEpoch secondsSinceEpoch: Int
         ) -> (year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) {
-            let clock = Time.Conversion.components(fromSeconds: secondsSinceEpoch)
+            let clock = Time.Conversion.components(fromSeconds: Int64(secondsSinceEpoch))
 
-            let day = Calendar.Day(rawValue: Int64(clock.days) + Int64(unixEpochDay))
+            let day = Calendar.Day(rawValue: clock.days + Int64(unixEpochDay))
             do throws(Calendar::Calendar.System<Calendar.Gregorian.Date>.Decode.Error) {
                 let date = try Calendar.Gregorian.date(on: day)
                 return (
