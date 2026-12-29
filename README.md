@@ -4,7 +4,7 @@ Use the Calendar module when you have your own date representation and need to a
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -12,6 +12,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Calendar", package: "calendar")`
 - `.product(name: "Calendar Gregorian", package: "calendar")`, which needs `traits: ["Gregorian"]` on the `.package` line
 - `.product(name: "Calendar Dependency", package: "calendar")`, which needs `traits: ["Dependency"]` on the `.package` line
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -41,6 +49,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Calendar.Day` (struct)
 - `Calendar.Day.Error` (enum)
 - `Calendar.Day.Offset` (typealias)
+- `Calendar.Day.Time` (struct)
 - `Calendar.Moment` (struct)
 - `Calendar.System` (struct)
 - `Calendar.System.Decode` (struct)
@@ -48,6 +57,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Calendar.System.Encode` (struct)
 - `Calendar.System.Encode.Error` (enum)
 - `Calendar.System.Error` (enum)
+
+### Calendar_Dependency
+
+- `Calendar.System.Source` (struct)
 
 ### Calendar_Gregorian
 
