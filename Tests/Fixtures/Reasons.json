@@ -1,28 +1,28 @@
 [
   {
     "place": "Sources/Calendar Dependency/Dependency.Values.swift calendar call",
-    "digest": "49c140b5a798b5e8-863f9566e3901714",
+    "digest": "febee49cc9f8dd48-6bf1219ffb3b1058",
     "claim": "safe",
     "reason": "The read stops only when a key's own default reads the same key. The one default of `Calendar.Gregorian.Key` is `liveValue`, which only wraps the function `Calendar.Gregorian.calendar` in a `Calendar.System.Source` and reads no dependency; the test and the preview value are that same default.",
-    "writer": 9702
+    "writer": 11699
   },
   {
     "place": "Sources/Calendar Dependency/Dependency.Values.swift calendar call",
-    "digest": "931d08751e8750cb-863f9566e3901714",
+    "digest": "28f0676be1fd9524-6bf1219ffb3b1058",
     "claim": "safe",
     "reason": "The write stores the `Calendar.System.Source` it is given. A default would be the only code that could read the key again, and `liveValue` of `Calendar.Gregorian.Key` only wraps the function `Calendar.Gregorian.calendar` and reads no dependency.",
-    "writer": 9702
+    "writer": 11699
   },
   {
     "place": "Sources/Calendar Gregorian/Calendar.Gregorian.Date+Codable.swift init unseen",
-    "digest": "60e5cdb05b888448-47f7f6591d07a309",
+    "digest": "08cedf1ca482d5a4-074f75b7bb419820",
     "claim": "safe",
     "reason": "`DecodingError.dataCorrupted` and its `Context` only store what they are given and take every value. `init(from:)` hands over the coding path of its own container, a text and the error that `init(year:month:day:)` threw.",
     "writer": 9702
   },
   {
     "place": "Sources/Calendar/Calendar.Day.Time+Swift.Codable.swift init unseen",
-    "digest": "75ff445cb56be003-2ba69b9ef364ec36",
+    "digest": "c3b45b8cfc4d8993-eb0e7cef37fecf19",
     "claim": "safe",
     "reason": "`DecodingError.dataCorrupted` and its `Context` only store what they are given and take every value. `component` hands over the coding path of its container with the key it read, a text and the error that `make` threw.",
     "writer": 9702
