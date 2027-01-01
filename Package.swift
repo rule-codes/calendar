@@ -28,6 +28,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -57,6 +58,7 @@ let package = Package(
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Optic", package: "optic"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Calendar Tests"
         ),
@@ -101,6 +103,7 @@ let package = Package(
                 .target(name: "Calendar Gregorian"),
                 .target(name: "Calendar Dependency"),
                 .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Dependency"])),
             ],
             path: "Tests/Calendar Dependency Tests"
         ),

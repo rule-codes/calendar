@@ -1,5 +1,6 @@
 import Calendar
 import Difference
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 import Time
@@ -105,14 +106,14 @@ extension `CalendarIsolation Tests` {
             #expect(try calendar.day(of: LocalDate(1)).rawValue == 11)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `captured calendar state can be transferred as one region`() async throws {
+        @Test(.hang) func `captured calendar state can be transferred as one region`() async throws {
             let receiver = CalendarReceiver()
             let calendar = makeCalendar()
             await receiver.store(calendar)
             #expect(try await receiver.day() == 12)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `non sendable date time can be transferred as one region`() async {
+        @Test(.hang) func `non sendable date time can be transferred as one region`() async {
             let receiver = DateTimeReceiver()
             let value = makeDateTime()
             await receiver.store(value)

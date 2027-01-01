@@ -3,10 +3,11 @@
     import Calendar_Dependency
     import Calendar_Gregorian
     import Dependency_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Calendar {
-        @Suite(.dependencies, .timeLimit(.minutes(1)))
+        @Suite(.dependencies, .hang)
         struct Dependency {
             @Suite struct Unit {}
         }
