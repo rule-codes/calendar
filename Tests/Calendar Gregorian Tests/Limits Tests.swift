@@ -49,7 +49,7 @@
         }
 
         @Test func `a zone behind by more seconds than Int64 holds keeps its full offset`() throws {
-            let behind = Time.Zone.seconds(Difference.negative(Difference.Magnitude(Cardinal(9_223_372_036_854_775_808 as UInt))))
+            let behind = Time.Zone.seconds(Difference.negative(Difference.Magnitude(9_223_372_036_854_775_808)))
             let day = try Gregorian.Date(year: 1969, month: .december, day: 31)
             let expected: Int64 = 9_223_372_036_854_689_408
             #expect(try day.start(in: Time.Zone.Rule { _ in behind }).seconds == expected)

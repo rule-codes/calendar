@@ -23,7 +23,7 @@ extension Calendar.Day {
         return Offset(
             _unchecked: Difference(
                 polarity: isBackward ? .negative : .positive,
-                magnitude: Difference.Magnitude(Cardinal(UInt(UInt64(bitPattern: distance))))
+                magnitude: Difference.Magnitude(UInt(UInt64(bitPattern: distance)))
             )
         )
     }

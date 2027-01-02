@@ -120,7 +120,7 @@
 
     extension `Zone Tests` {
         @Test func `offsets larger than int 64 retain their full domain`() throws {
-            let span = Difference.positive(Difference.Magnitude(Cardinal(UInt.max)))
+            let span = Difference.positive(Difference.Magnitude(Cardinal.max))
             let east = Time.Zone(offset: Time.Second.offset(span))
             let west = Time.Zone(offset: Time.Second.offset(-span))
             let first = try Time.Instant(secondsSinceUnixEpoch: .min, nanosecondFraction: 123_456_789)
